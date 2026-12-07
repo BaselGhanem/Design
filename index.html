@@ -1,1 +1,66 @@
-
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101316">
+<meta name="description" content="معرض تفاعلي لتجارب التصميم والحركة، يبدأ باستوديو اللودر.">
+<title>Design Studio | معرض التجارب</title>
+<link rel="icon" href="./mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css">
+<script src="./gallery.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="brand" href="./"><img src="./mark.svg" width="34" height="34" alt=""><span dir="ltr">DESIGN <b>STUDIO</b></span></a><span class="micro top-label">BASEL GHANEM / DESIGN LAB</span></header>
+<main>
+<section class="intro" aria-labelledby="title">
+<div class="eyebrow"><span class="pin"></span> مختبر التصميم</div>
+<h1 id="title">أفكار تتحرك<span>.</span></h1>
+<p>معرض للتجارب اللي تستاهل تشوفها وهي شغالة. جرّبها، افتح الكود، وخذ منها اللي بناسب مشروعك.</p>
+</section>
+<section aria-labelledby="collection">
+<div class="collection"><h2 id="collection">التجارب</h2><span class="micro" dir="ltr">COLLECTION / 01</span></div>
+<div class="grid">
+<article class="card" aria-labelledby="preloader-title">
+<a class="stage" href="./experiments/preloader-studio.html" aria-label="افتح معاينة استوديو اللودر">
+  <span class="stage-index micro" dir="ltr">FIG. 01</span>
+  <span class="stage-live"><i></i> معاينة حية</span>
+  <span class="orbit" aria-hidden="true">
+    <svg viewBox="0 0 360 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0 120H360M180 0V240" stroke="#b2eeef" stroke-opacity=".10" stroke-dasharray="3 7"/>
+      <circle cx="180" cy="120" r="95" stroke="#a5b0e3" stroke-opacity=".13"/>
+      <circle cx="180" cy="120" r="75" stroke="#a5b0e3" stroke-opacity=".22"/>
+      <circle cx="180" cy="120" r="52" stroke="#a5b0e3" stroke-opacity=".19"/>
+      <circle cx="180" cy="120" r="29" stroke="#a5b0e3" stroke-opacity=".19"/>
+      <g class="orbiter"><path d="M180 45a75 75 0 0 1 75 75" stroke="#DDF895" stroke-width="2.5" stroke-linecap="round"/><circle cx="180" cy="45" r="5.5" fill="#DDF895"/><circle cx="180" cy="195" r="3.5" fill="#DDF895" opacity=".55"/></g>
+      <path d="M172 120h16m-8-8v16" stroke="#DDF895" stroke-opacity=".91" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+  </span>
+  <span class="stage-note micro" dir="ltr">MOTION / LOADER</span>
+</a>
+<div class="card-body">
+<div class="tags"><span>حركة</span><span dir="ltr">HTML / CSS / JS</span></div>
+<h3 id="preloader-title">استوديو اللودر</h3>
+<p>صمّم شاشة تحميل على ذوقك. اختار شكل الحركة، غيّر النص والألوان والسرعة، وشوف النتيجة قبل ما تنسخ الكود.</p>
+<div class="actions">
+<a class="button primary" href="./experiments/preloader-studio.html">افتح الاستوديو <span aria-hidden="true">↖</span></a>
+<button class="button secondary" id="view-code" type="button" aria-haspopup="dialog">عرض الكود <b aria-hidden="true">&lt;/&gt;</b></button>
+</div>
+</div>
+</article>
+</div>
+</section>
+</main>
+<footer><span dir="ltr">DESIGN STUDIO</span><span>تصميم وتجارب باسل غانم</span></footer>
+</div>
+<dialog id="source-dialog" aria-labelledby="source-title">
+<div class="dialog-heading"><div><span class="micro" dir="ltr">PRELOADER STUDIO / SOURCE</span><h2 id="source-title">كود الاستوديو</h2></div><button id="close-code" type="button" class="button secondary" aria-label="اغلاق">×</button></div>
+<p id="source-status" role="status"></p>
+<pre dir="ltr" tabindex="0"><code id="source-code"></code></pre>
+<div class="actions"><button class="button primary" id="copy-code" type="button" disabled>نسخ الكود</button><a class="button secondary" href="./source/preloader-studio.html" download="preloader-studio.html">تنزيل HTML</a></div>
+</dialog>
+</body></html>

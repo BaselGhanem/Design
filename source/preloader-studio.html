@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>استوديو تصميم لقطات التحميل (Preloader Studio)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --loader-color: #f59e0b;
+            --text-color: #1e293b;
+            --loader-size: 75px;
+            --loader-speed: 1.2s;
+            --text-size: 20px;
+            --text-speed: 1.5s;
+            --scene-gap: 18px;
+        }
+
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        /* ================= 10 LOADERS STYLES ================= */
+        /* 1. شكل هندسي متحول */
+        .loader-1 {
+            width: var(--loader-size);
+            height: var(--loader-size);
+            background-color: var(--loader-color);
+            border-radius: 22%;
+            animation: morph1 var(--loader-speed) ease-in-out infinite;
+        }
+        @keyframes morph1 {
+            0%, 100% { transform: rotate(0deg) scale(1); border-radius: 22%; }
+            50% { transform: rotate(180deg) scale(0.85); border-radius: 50%; }
+        }
+
+        /* 2. حلقة دائرية مزدوجة */
+        .loader-2 {
+            width: var(--loader-size);
+            height: var(--loader-size);
+            border: calc(var(--loader-size) * 0.1) solid transparent;
+            border-top-color: var(--loader-color);
+            border-bottom-color: var(--loader-color);
+            border-radius: 50%;
+            animation: spin2 var(--loader-speed) linear infinite;
+            position: relative;
+        }
+        .loader-2::before {
+            content: '';
+            position: absolute;
+            inset: calc(var(--loader-size) * 0.15);
+            border: calc(var(--loader-size) * 0.08) solid transparent;
+            border-left-color: var(--loader-color);
+            border-right-color: var(--loader-color);
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: spin2 calc(var(--loader-speed) * 0.6) linear reverse infinite;
+        }
+        @keyframes spin2 { 100% { transform: rotate(360deg); } }
+
+        /* 3. نبض النقاط */
+        .loader-3 {
+            display: flex;
+            gap: calc(var(--loader-size) * 0.16);
+            align-items: center;
+            height: var(--loader-size);
+        }
+        .loader-3 span {
+            width: calc(var(--loader-size) * 0.24);
+            height: calc(var(--loader-size) * 0.24);
+            background-color: var(--loader-color);
+            border-radius: 50%;
+            animation: bounce3 var(--loader-speed) ease-in-out infinite;
+        }
+        .loader-3 span:nth-child(2) { animation-delay: calc(var(--loader-speed) * 0.15); }
+        .loader-3 span:nth-child(3) { animation-delay: calc(var(--loader-speed) * 0.3); }
+        @keyframes bounce3 {
+            0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+            40% { transform: translateY(calc(var(--loader-size) * -0.35)); opacity: 1; }
+        }
+
+        /* 4. موجة صوتية */
+        .loader-4 {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: calc(var(--loader-size) * 0.1);
+            height: var(--loader-size);
+        }
+        .loader-4 span {
+            width: calc(var(--loader-size) * 0.12);
+            height: 30%;
+            background-color: var(--loader-color);
+            border-radius: 999px;
+            animation: wave4 var(--loader-speed) ease-in-out infinite;
+        }
+        .loader-4 span:nth-child(2) { animation-delay: calc(var(--loader-speed) * 0.1); }
+        .loader-4 span:nth-child(3) { animation-delay: calc(var(--loader-speed) * 0.2); }
+        .loader-4 span:nth-child(4) { animation-delay: calc(var(--loader-speed) * 0.3); }
+        .loader-4 span:nth-child(5) { animation-delay: calc(var(--loader-speed) * 0.4); }
+        @keyframes wave4 {
+            0%, 100% { height: 25%; }
+            50% { height: 100%; }
+        }
+
+        /* 5. حلقة متدرجة */
+        .loader-5 {
+            width: var(--loader-size);
+            height: var(--loader-size);
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, transparent 10%, var(--loader-color));
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--loader-size) * 0.15), #000 0);
+            mask: radial-gradient(farthest-side, transparent calc(100% - var(--loader-size) * 0.15), #000 0);
+            animation: spin2 var(--loader-speed) linear infinite;
+        }
+
+        /* 6. عدسة رادار */
+        .loader-6 {
+            width: var(--loader-size);
+            height: var(--loader-size);
+            position: relative;
+        }
+        .loader-6 span {
+            position: absolute;
+            inset: 0;
+            border: calc(var(--loader-size) * 0.08) solid var(--loader-color);
+            border-radius: 50%;
+            animation: ripple6 var(--loader-speed) cubic-bezier(0, 0.2, 0.8, 1) infinite;
+        }
+        .loader-6 span:nth-child(2) { animation-delay: calc(var(--loader-speed) * -0.5); }
+        @keyframes ripple6 {
+            0% { transform: scale(0.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 0; }
+        }
+
+        /* 7. شريط تقدم سائل */
+        .loader-7 {
+            width: calc(var(--loader-size) * 2.1);
+            height: calc(var(--loader-size) * 0.18);
+            background-color: rgba(148, 163, 184, 0.25);
+            border-radius: 999px;
+            overflow: hidden;
+            position: relative;
+        }
+        .loader-7::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            height: 100%; width: 45%;
+            background-color: var(--loader-color);
+            border-radius: 999px;
+            animation: progress7 var(--loader-speed) ease-in-out infinite;
+        }
+        @keyframes progress7 {
+            0% { left: -45%; }
+            100% { left: 100%; }
+        }
+
+        /* 8. جزيئات مدارية */
+        .loader-8 {
+            width: var(--loader-size);
+            height: var(--loader-size);
+            position: relative;
+            animation: spin2 var(--loader-speed) linear infinite;
+        }
+        .loader-8 span {
+            position: absolute;
+            width: calc(var(--loader-size) * 0.26);
+            height: calc(var(--loader-size) * 0.26);
+            background-color: var(--loader-color);
+            border-radius: 50%;
+            top: 0; left: 50%;
+            transform: translateX(-50%);
+        }
+        .loader-8 span:nth-child(2) { top: auto; bottom: 0; opacity: 0.45; }
+
+        /* 9. شبكة نبضية */
+        .loader-9 {
+            width: var(--loader-size);
+            height: var(--loader-size);
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: calc(var(--loader-size) * 0.08);
+        }
+        .loader-9 span {
+            background-color: var(--loader-color);
+            border-radius: 20%;
+            animation: gridPulse9 var(--loader-speed) ease-in-out infinite;
+        }
+        .loader-9 span:nth-child(2), .loader-9 span:nth-child(4), .loader-9 span:nth-child(6), .loader-9 span:nth-child(8) { animation-delay: calc(var(--loader-speed) * 0.15); }
+        .loader-9 span:nth-child(3), .loader-9 span:nth-child(7) { animation-delay: calc(var(--loader-speed) * 0.3); }
+        @keyframes gridPulse9 {
+            0%, 70%, 100% { transform: scale(1); opacity: 1; }
+            35% { transform: scale(0.3); opacity: 0.3; }
+        }
+
+        /* 10. مكعب ثلاثي الأبعاد */
+        .loader-10 {
+            width: var(--loader-size);
+            height: var(--loader-size);
+            background-color: var(--loader-color);
+            border-radius: 16%;
+            animation: flip10 var(--loader-speed) infinite ease-in-out;
+        }
+        @keyframes flip10 {
+            0% { transform: perspective(150px) rotateX(0deg) rotateY(0deg); }
+            50% { transform: perspective(150px) rotateX(-180.1deg) rotateY(0deg); }
+            100% { transform: perspective(150px) rotateX(-180deg) rotateY(-179.9deg); }
+        }
+
+        /* ================= 10 TEXT ANIMATIONS ================= */
+        .preview-text-base {
+            color: var(--text-color);
+            font-weight: 700;
+            font-size: var(--text-size);
+            line-height: 1.4;
+            text-align: center;
+        }
+
+        /* 1. الآلة الكاتبة */
+        .txt-anim-1 {
+            display: inline-block;
+            overflow: hidden;
+            white-space: nowrap;
+            border-inline-end: 3px solid var(--loader-color);
+            animation: typing1 calc(var(--text-speed) * 1.6) steps(22, end) infinite alternate, blinkCaret 0.7s step-end infinite;
+        }
+        @keyframes typing1 {
+            0%, 15% { max-width: 0; }
+            85%, 100% { max-width: 100%; }
+        }
+        @keyframes blinkCaret { 50% { border-color: transparent; } }
+
+        /* 2. توهج نيون */
+        .txt-anim-2 {
+            animation: neonGlow2 var(--text-speed) ease-in-out infinite alternate;
+        }
+        @keyframes neonGlow2 {
+            from { text-shadow: 0 0 4px var(--loader-color), 0 0 10px var(--loader-color); opacity: 0.85; }
+            to { text-shadow: 0 0 10px var(--loader-color), 0 0 22px var(--loader-color), 0 0 34px var(--loader-color); opacity: 1; }
+        }
+
+        /* 3. تأثير الجليتش */
+        .txt-anim-3 {
+            position: relative;
+            animation: glitchSkew3 var(--text-speed) infinite linear alternate-reverse;
+        }
+        .txt-anim-3::before, .txt-anim-3::after {
+            content: attr(data-text);
+            position: absolute;
+            inset: 0;
+            opacity: 0.8;
+        }
+        .txt-anim-3::before { color: #06b6d4; z-index: -1; animation: glitch1 0.4s infinite linear alternate-reverse; }
+        .txt-anim-3::after { color: #f43f5e; z-index: -2; animation: glitch2 0.4s infinite linear alternate-reverse; }
+        @keyframes glitchSkew3 {
+            0%, 90%, 100% { transform: skew(0deg); }
+            92% { transform: skew(8deg); }
+            96% { transform: skew(-8deg); }
+        }
+        @keyframes glitch1 { 0%, 100% { transform: translate(0); } 50% { transform: translate(-2px, 1px); } }
+        @keyframes glitch2 { 0%, 100% { transform: translate(0); } 50% { transform: translate(2px, -1px); } }
+
+        /* 4. تموج الكلمات */
+        .txt-anim-4 {
+            display: inline-flex;
+            gap: 0.28em;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .txt-anim-4 span {
+            display: inline-block;
+            animation: waveWord4 var(--text-speed) ease-in-out infinite;
+        }
+        @keyframes waveWord4 {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-7px); color: var(--loader-color); }
+        }
+
+        /* 5. لمعة معدنية */
+        .txt-anim-5 {
+            background: linear-gradient(110deg, var(--text-color) 35%, var(--loader-color) 50%, var(--text-color) 65%);
+            background-size: 250% 100%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer5 calc(var(--text-speed) * 1.4) linear infinite;
+        }
+        @keyframes shimmer5 {
+            0% { background-position: 150% 0; }
+            100% { background-position: -150% 0; }
+        }
+
+        /* 6. تلاشي متصاعد */
+        .txt-anim-6 {
+            animation: fadeUp6 var(--text-speed) cubic-bezier(0.16, 1, 0.3, 1) infinite alternate;
+        }
+        @keyframes fadeUp6 {
+            0% { opacity: 0; transform: translateY(14px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 7. نبض القلب */
+        .txt-anim-7 {
+            animation: heartbeat7 var(--text-speed) ease-in-out infinite;
+        }
+        @keyframes heartbeat7 {
+            0%, 100% { transform: scale(1); }
+            14% { transform: scale(1.1); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.07); }
+            70% { transform: scale(1); }
+        }
+
+        /* 8. تباعد حرفي */
+        .txt-anim-8 {
+            animation: spacing8 var(--text-speed) ease-in-out infinite alternate;
+        }
+        @keyframes spacing8 {
+            0% { letter-spacing: -0.04em; opacity: 0.55; }
+            100% { letter-spacing: 0.14em; opacity: 1; }
+        }
+
+        /* 9. كشف ستائري */
+        .txt-anim-9 {
+            display: inline-block;
+            animation: wipeReveal9 calc(var(--text-speed) * 1.4) cubic-bezier(0.77, 0, 0.175, 1) infinite alternate;
+        }
+        @keyframes wipeReveal9 {
+            0% { clip-path: inset(0 0 0 100%); opacity: 0.3; }
+            100% { clip-path: inset(0 0 0 0); opacity: 1; }
+        }
+
+        /* 10. القفز المرن */
+        .txt-anim-10 {
+            display: inline-block;
+            animation: bounceText10 var(--text-speed) ease-in-out infinite;
+        }
+        @keyframes bounceText10 {
+            0%, 100% { transform: translateY(0) scale(1); }
+            40% { transform: translateY(-10px) scale(1.03); }
+            60% { transform: translateY(2px) scale(0.98); }
+        }
+
+        /* Custom Range Slider Styling */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #4f46e5;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.35);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #4f46e5;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.35);
+        }
+
+        /* Hide native color input border */
+        input[type="color"] {
+            -webkit-appearance: none;
+            border: none;
+            padding: 0;
+        }
+        input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+        input[type="color"]::-webkit-color-swatch {
+            border: 1px solid rgba(15, 23, 42, 0.2);
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6">
+
+    <!-- Clean Main Studio Card (Inspired by Reference Image) -->
+    <div class="w-full max-w-[540px] bg-white rounded-[28px] border border-slate-200/90 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.08)] overflow-hidden transition-all">
+        
+        <!-- TOP SECTION: Live Preview Stage -->
+        <div id="liveStage" class="relative min-h-[270px] p-6 flex flex-col items-center justify-center transition-colors duration-300 bg-white">
+            
+            <!-- Top Bar inside Preview Stage -->
+            <div class="absolute top-4 inset-x-4 flex items-center justify-between gap-2 z-10">
+                <!-- Right Badge (Loader + Text Anim Name) -->
+                <div class="px-3.5 py-1.5 rounded-full bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 shadow-xs text-xs font-bold text-slate-700 truncate max-w-[58%]" id="sceneBadgeLabel">
+                    شكل هندسي متحول • الآلة الكاتبة
+                </div>
+
+                <!-- Left Controls (Stage Theme Toggle + Fullscreen Button) -->
+                <div class="flex items-center gap-1.5">
+                    <button type="button" id="stageBgToggle" class="p-2 rounded-full bg-slate-100/90 hover:bg-slate-200/90 text-slate-600 transition-colors" title="تبديل خلفية المعاينة (فاتح / داكن)">
+                        <svg id="sunIcon" class="w-4 h-4 hidden text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                        </svg>
+                        <svg id="moonIcon" class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                        </svg>
+                    </button>
+
+                    <button type="button" id="fullscreenBtn" class="px-3.5 py-1.5 rounded-full bg-slate-100/90 hover:bg-slate-200/90 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition-colors">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+                        </svg>
+                        <span>معاينة ملء الشاشة</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live Scene Mount Point -->
+            <div id="sceneMountPoint" class="mt-8 flex items-center justify-center"></div>
+        </div>
+
+        <!-- Subtle Divider -->
+        <div class="h-px bg-slate-100 w-full"></div>
+
+        <!-- BOTTOM SECTION: Clean Tabbed Control Panel -->
+        <div class="p-5 sm:p-6 bg-white space-y-5">
+            
+            <!-- Elegant Segmented Tabs -->
+            <div class="grid grid-cols-3 gap-1.5 p-1.5 bg-slate-100/90 rounded-2xl">
+                <button type="button" data-tab="loader" class="studio-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-indigo-600 shadow-xs transition-all">
+                    اللودر
+                </button>
+                <button type="button" data-tab="text" class="studio-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all">
+                    النص وحركته
+                </button>
+                <button type="button" data-tab="style" class="studio-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all">
+                    الألوان والتنسيق
+                </button>
+            </div>
+
+            <!-- TAB 1: LOADER CONTROLS -->
+            <div id="tab-loader" class="tab-panel space-y-5">
+                <!-- 10 Loaders Quick Grid -->
+                <div>
+                    <div class="grid grid-cols-5 gap-2" id="loadersGrid"></div>
+                </div>
+
+                <!-- Loader Size Slider -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="text-sm font-bold text-slate-700">الحجم</label>
+                        <span id="loaderSizeBadge" class="px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-600 font-mono text-xs font-semibold">75px</span>
+                    </div>
+                    <input type="range" id="loaderSizeRange" min="32" max="110" value="75" class="w-full">
+                </div>
+
+                <!-- Loader Speed Slider -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="text-sm font-bold text-slate-700">السرعة (مدة الدورة)</label>
+                        <span id="loaderSpeedBadge" class="px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-600 font-mono text-xs font-semibold">1.2s</span>
+                    </div>
+                    <input type="range" id="loaderSpeedRange" min="0.5" max="2.5" step="0.1" value="1.2" class="w-full">
+                </div>
+            </div>
+
+            <!-- TAB 2: TEXT & TEXT ANIMATION CONTROLS -->
+            <div id="tab-text" class="tab-panel hidden space-y-5">
+                <!-- Text Input -->
+                <div>
+                    <input type="text" id="customTextInput" value="جاري تجهيز تجربتك..." placeholder="اكتب نص التحميل هنا..."
+                        class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-800 focus:outline-none focus:border-indigo-500 focus:bg-white transition-all">
+                </div>
+
+                <!-- 10 Famous Text Animations Quick Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="textAnimsGrid"></div>
+
+                <!-- Text Font Size Slider -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="text-sm font-bold text-slate-700">حجم الخط</label>
+                        <span id="textSizeBadge" class="px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-600 font-mono text-xs font-semibold">20px</span>
+                    </div>
+                    <input type="range" id="textSizeRange" min="14" max="38" value="20" class="w-full">
+                </div>
+
+                <!-- Text Animation Speed Slider -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="text-sm font-bold text-slate-700">سرعة حركة النص</label>
+                        <span id="textSpeedBadge" class="px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-600 font-mono text-xs font-semibold">1.5s</span>
+                    </div>
+                    <input type="range" id="textSpeedRange" min="0.6" max="3.0" step="0.1" value="1.5" class="w-full">
+                </div>
+            </div>
+
+            <!-- TAB 3: COLORS & LAYOUT CONTROLS -->
+            <div id="tab-style" class="tab-panel hidden space-y-5">
+                
+                <!-- Loader Primary Color Swatches + Picker (Exact style from reference) -->
+                <div class="flex items-center justify-between gap-3">
+                    <span class="text-sm font-bold text-slate-700">اللون الأساسي</span>
+                    <div class="flex items-center gap-2" id="loaderColorSwatches">
+                        <button type="button" data-color="#6366f1" class="w-7 h-7 rounded-full bg-[#6366f1] transition-transform hover:scale-110"></button>
+                        <button type="button" data-color="#10b981" class="w-7 h-7 rounded-full bg-[#10b981] transition-transform hover:scale-110"></button>
+                        <button type="button" data-color="#f43f5e" class="w-7 h-7 rounded-full bg-[#f43f5e] transition-transform hover:scale-110"></button>
+                        <button type="button" data-color="#f59e0b" class="w-7 h-7 rounded-full bg-[#f59e0b] ring-2 ring-offset-2 ring-indigo-500 transition-transform hover:scale-110"></button>
+                        <button type="button" data-color="#06b6d4" class="w-7 h-7 rounded-full bg-[#06b6d4] transition-transform hover:scale-110"></button>
+                        <input type="color" id="loaderColorPicker" value="#f59e0b" class="w-8 h-7 rounded-md cursor-pointer border border-slate-300" title="اختر لوناً مخصصاً">
+                    </div>
+                </div>
+
+                <!-- Text Color Swatches + Picker -->
+                <div class="flex items-center justify-between gap-3">
+                    <span class="text-sm font-bold text-slate-700">لون النص</span>
+                    <div class="flex items-center gap-2" id="textColorSwatches">
+                        <button type="button" data-color="#ffffff" class="w-7 h-7 rounded-full bg-white border border-slate-300 transition-transform hover:scale-110"></button>
+                        <button type="button" data-color="#6366f1" class="w-7 h-7 rounded-full bg-[#6366f1] transition-transform hover:scale-110"></button>
+                        <button type="button" data-color="#f59e0b" class="w-7 h-7 rounded-full bg-[#f59e0b] transition-transform hover:scale-110"></button>
+                        <button type="button" data-color="#64748b" class="w-7 h-7 rounded-full bg-[#64748b] transition-transform hover:scale-110"></button>
+                        <button type="button" data-color="#1e293b" class="w-7 h-7 rounded-full bg-[#1e293b] ring-2 ring-offset-2 ring-indigo-500 transition-transform hover:scale-110"></button>
+                        <input type="color" id="textColorPicker" value="#1e293b" class="w-8 h-7 rounded-md cursor-pointer border border-slate-300" title="اختر لون النص">
+                    </div>
+                </div>
+
+                <!-- Scene Layout Mode -->
+                <div class="space-y-2">
+                    <span class="block text-sm font-bold text-slate-700">وضعية اللقطة</span>
+                    <div class="grid grid-cols-5 gap-1.5" id="layoutBtns">
+                        <button type="button" data-layout="column" class="layout-btn py-2 px-1 rounded-xl border border-indigo-500 bg-indigo-50 text-indigo-600 text-[11px] font-bold transition-all">
+                            لودر فوق
+                        </button>
+                        <button type="button" data-layout="column-reverse" class="layout-btn py-2 px-1 rounded-xl border border-slate-200 text-slate-600 hover:border-indigo-300 text-[11px] font-bold transition-all">
+                            نص فوق
+                        </button>
+                        <button type="button" data-layout="row" class="layout-btn py-2 px-1 rounded-xl border border-slate-200 text-slate-600 hover:border-indigo-300 text-[11px] font-bold transition-all">
+                            بجانب بعض
+                        </button>
+                        <button type="button" data-layout="loader-only" class="layout-btn py-2 px-1 rounded-xl border border-slate-200 text-slate-600 hover:border-indigo-300 text-[11px] font-bold transition-all">
+                            لودر فقط
+                        </button>
+                        <button type="button" data-layout="text-only" class="layout-btn py-2 px-1 rounded-xl border border-slate-200 text-slate-600 hover:border-indigo-300 text-[11px] font-bold transition-all">
+                            نص فقط
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Gap Slider -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="text-sm font-bold text-slate-700">المسافة بين اللودر والنص</label>
+                        <span id="gapBadge" class="px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-600 font-mono text-xs font-semibold">18px</span>
+                    </div>
+                    <input type="range" id="gapRange" min="6" max="48" value="18" class="w-full">
+                </div>
+            </div>
+
+            <!-- ALWAYS VISIBLE BOTTOM ACTION BAR (Wide Blue Copy Button + Code Preview Toggle) -->
+            <div class="pt-1 flex items-center gap-2.5">
+                <button type="button" id="copyCodeBtn" class="flex-1 py-3.5 px-5 rounded-2xl bg-[#4f46e5] hover:bg-[#4338ca] active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2.5 transition-all cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                    </svg>
+                    <span id="copyBtnLabel">نسخ كود HTML و CSS</span>
+                </button>
+
+                <button type="button" id="openCodeModalBtn" class="p-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors" title="معاينة الكود المولّد">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+                    </svg>
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Fullscreen Scene Preview Modal -->
+    <div id="fullscreenModal" class="fixed inset-0 z-50 hidden flex-col items-center justify-center p-6 bg-white transition-colors">
+        <div id="fullscreenMountPoint" class="mb-12"></div>
+        <button type="button" id="closeFullscreenBtn" class="px-5 py-2.5 rounded-full bg-slate-900/10 hover:bg-slate-900/20 text-slate-700 text-xs font-bold backdrop-blur-md transition-colors">
+            إغلاق المعاينة
+        </button>
+    </div>
+
+    <!-- Clean Code Preview Modal -->
+    <div id="codePreviewModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[85vh]">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 class="font-bold text-sm text-slate-800">الكود الموحد الجاهز (HTML + CSS)</h3>
+                <button type="button" id="closeCodeModalBtn" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-4 bg-slate-950 overflow-auto flex-1" dir="ltr">
+                <pre><code id="modalCodeContent" class="font-mono text-xs leading-relaxed text-emerald-300"></code></pre>
+            </div>
+            <div class="p-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
+                <button type="button" id="modalCopyBtn" class="px-5 py-2.5 rounded-xl bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs font-bold transition-colors">
+                    نسخ الكود الآن
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subtle Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-5 py-2.5 rounded-full shadow-xl font-bold text-xs flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300 translate-y-3">
+        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span>تم نسخ كود HTML و CSS بنجاح!</span>
+    </div>
+
+    <script>
+        // ================= 10 LOADERS DATA =================
+        const loadersData = [
+            {
+                id: 1,
+                name: "شكل هندسي متحول",
+                shortName: "متحول",
+                html: `<div class="pl-morph"></div>`,
+                css: (c, s, sp) => `.pl-morph {
+  width: ${s}px;
+  height: ${s}px;
+  background-color: ${c};
+  border-radius: 22%;
+  animation: plMorph ${sp}s ease-in-out infinite;
+}
+@keyframes plMorph {
+  0%, 100% { transform: rotate(0deg) scale(1); border-radius: 22%; }
+  50% { transform: rotate(180deg) scale(0.85); border-radius: 50%; }
+}`
+            },
+            {
+                id: 2,
+                name: "حلقة مزدوجة",
+                shortName: "حلقة",
+                html: `<div class="pl-dual-ring"></div>`,
+                css: (c, s, sp) => `.pl-dual-ring {
+  width: ${s}px;
+  height: ${s}px;
+  border: ${Math.max(2, Math.round(s * 0.1))}px solid transparent;
+  border-top-color: ${c};
+  border-bottom-color: ${c};
+  border-radius: 50%;
+  animation: plSpin ${sp}s linear infinite;
+  position: relative;
+}
+.pl-dual-ring::before {
+  content: '';
+  position: absolute;
+  inset: ${Math.round(s * 0.15)}px;
+  border: ${Math.max(2, Math.round(s * 0.08))}px solid transparent;
+  border-left-color: ${c};
+  border-right-color: ${c};
+  border-radius: 50%;
+  opacity: 0.6;
+  animation: plSpin ${(sp * 0.6).toFixed(2)}s linear reverse infinite;
+}
+@keyframes plSpin { 100% { transform: rotate(360deg); } }`
+            },
+            {
+                id: 3,
+                name: "نبض النقاط",
+                shortName: "نقاط",
+                html: `<div class="pl-dots"><span></span><span></span><span></span></div>`,
+                css: (c, s, sp) => `.pl-dots {
+  display: flex;
+  gap: ${Math.round(s * 0.16)}px;
+  align-items: center;
+  height: ${s}px;
+}
+.pl-dots span {
+  width: ${Math.round(s * 0.24)}px;
+  height: ${Math.round(s * 0.24)}px;
+  background-color: ${c};
+  border-radius: 50%;
+  animation: plBounce ${sp}s ease-in-out infinite;
+}
+.pl-dots span:nth-child(2) { animation-delay: ${(sp * 0.15).toFixed(2)}s; }
+.pl-dots span:nth-child(3) { animation-delay: ${(sp * 0.3).toFixed(2)}s; }
+@keyframes plBounce {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+  40% { transform: translateY(-${Math.round(s * 0.35)}px); opacity: 1; }
+}`
+            },
+            {
+                id: 4,
+                name: "موجة صوتية",
+                shortName: "موجة",
+                html: `<div class="pl-wave"><span></span><span></span><span></span><span></span><span></span></div>`,
+                css: (c, s, sp) => `.pl-wave {
+  display: flex;
+  align-items: center;
+  gap: ${Math.max(2, Math.round(s * 0.1))}px;
+  height: ${s}px;
+}
+.pl-wave span {
+  width: ${Math.max(3, Math.round(s * 0.12))}px;
+  height: 30%;
+  background-color: ${c};
+  border-radius: 999px;
+  animation: plWave ${sp}s ease-in-out infinite;
+}
+.pl-wave span:nth-child(2) { animation-delay: ${(sp * 0.1).toFixed(2)}s; }
+.pl-wave span:nth-child(3) { animation-delay: ${(sp * 0.2).toFixed(2)}s; }
+.pl-wave span:nth-child(4) { animation-delay: ${(sp * 0.3).toFixed(2)}s; }
+.pl-wave span:nth-child(5) { animation-delay: ${(sp * 0.4).toFixed(2)}s; }
+@keyframes plWave {
+  0%, 100% { height: 25%; }
+  50% { height: 100%; }
+}`
+            },
+            {
+                id: 5,
+                name: "حلقة متدرجة",
+                shortName: "متدرجة",
+                html: `<div class="pl-gradient"></div>`,
+                css: (c, s, sp) => `.pl-gradient {
+  width: ${s}px;
+  height: ${s}px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 10%, ${c});
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - ${Math.max(3, Math.round(s * 0.15))}px), #000 0);
+  mask: radial-gradient(farthest-side, transparent calc(100% - ${Math.max(3, Math.round(s * 0.15))}px), #000 0);
+  animation: plSpin ${sp}s linear infinite;
+}
+@keyframes plSpin { 100% { transform: rotate(360deg); } }`
+            },
+            {
+                id: 6,
+                name: "عدسة رادار",
+                shortName: "رادار",
+                html: `<div class="pl-radar"><span></span><span></span></div>`,
+                css: (c, s, sp) => `.pl-radar {
+  width: ${s}px;
+  height: ${s}px;
+  position: relative;
+}
+.pl-radar span {
+  position: absolute;
+  inset: 0;
+  border: ${Math.max(2, Math.round(s * 0.08))}px solid ${c};
+  border-radius: 50%;
+  animation: plRipple ${sp}s cubic-bezier(0, 0.2, 0.8, 1) infinite;
+}
+.pl-radar span:nth-child(2) { animation-delay: -${(sp * 0.5).toFixed(2)}s; }
+@keyframes plRipple {
+  0% { transform: scale(0.1); opacity: 1; }
+  100% { transform: scale(1); opacity: 0; }
+}`
+            },
+            {
+                id: 7,
+                name: "شريط تقدم سائل",
+                shortName: "شريط",
+                html: `<div class="pl-bar"></div>`,
+                css: (c, s, sp) => `.pl-bar {
+  width: ${Math.round(s * 2.1)}px;
+  height: ${Math.max(4, Math.round(s * 0.18))}px;
+  background-color: rgba(148, 163, 184, 0.25);
+  border-radius: 999px;
+  overflow: hidden;
+  position: relative;
+}
+.pl-bar::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  height: 100%; width: 45%;
+  background-color: ${c};
+  border-radius: 999px;
+  animation: plSlide ${sp}s ease-in-out infinite;
+}
+@keyframes plSlide {
+  0% { left: -45%; }
+  100% { left: 100%; }
+}`
+            },
+            {
+                id: 8,
+                name: "جزيئات مدارية",
+                shortName: "مدار",
+                html: `<div class="pl-orbit"><span></span><span></span></div>`,
+                css: (c, s, sp) => `.pl-orbit {
+  width: ${s}px;
+  height: ${s}px;
+  position: relative;
+  animation: plSpin ${sp}s linear infinite;
+}
+.pl-orbit span {
+  position: absolute;
+  width: ${Math.round(s * 0.26)}px;
+  height: ${Math.round(s * 0.26)}px;
+  background-color: ${c};
+  border-radius: 50%;
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+}
+.pl-orbit span:nth-child(2) { top: auto; bottom: 0; opacity: 0.45; }
+@keyframes plSpin { 100% { transform: rotate(360deg); } }`
+            },
+            {
+                id: 9,
+                name: "شبكة نبضية",
+                shortName: "شبكة",
+                html: `<div class="pl-grid"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>`,
+                css: (c, s, sp) => `.pl-grid {
+  width: ${s}px;
+  height: ${s}px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: ${Math.max(2, Math.round(s * 0.08))}px;
+}
+.pl-grid span {
+  background-color: ${c};
+  border-radius: 20%;
+  animation: plGridPulse ${sp}s ease-in-out infinite;
+}
+.pl-grid span:nth-child(2), .pl-grid span:nth-child(4), .pl-grid span:nth-child(6), .pl-grid span:nth-child(8) { animation-delay: ${(sp * 0.15).toFixed(2)}s; }
+.pl-grid span:nth-child(3), .pl-grid span:nth-child(7) { animation-delay: ${(sp * 0.3).toFixed(2)}s; }
+@keyframes plGridPulse {
+  0%, 70%, 100% { transform: scale(1); opacity: 1; }
+  35% { transform: scale(0.3); opacity: 0.3; }
+}`
+            },
+            {
+                id: 10,
+                name: "مكعب ثلاثي الأبعاد",
+                shortName: "مكعب 3D",
+                html: `<div class="pl-cube"></div>`,
+                css: (c, s, sp) => `.pl-cube {
+  width: ${s}px;
+  height: ${s}px;
+  background-color: ${c};
+  border-radius: 16%;
+  animation: plFlip ${sp}s infinite ease-in-out;
+}
+@keyframes plFlip {
+  0% { transform: perspective(150px) rotateX(0deg) rotateY(0deg); }
+  50% { transform: perspective(150px) rotateX(-180.1deg) rotateY(0deg); }
+  100% { transform: perspective(150px) rotateX(-180deg) rotateY(-179.9deg); }
+}`
+            }
+        ];
+
+        // ================= 10 TEXT ANIMATIONS DATA =================
+        const textAnimsData = [
+            {
+                id: 1,
+                name: "الآلة الكاتبة",
+                html: (txt) => `<div class="pl-text pl-typewriter">${escapeHtml(txt)}</div>`,
+                css: (c, tc, ts, tsp) => `.pl-typewriter {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  border-inline-end: 3px solid ${c};
+  animation: plTyping ${(tsp * 1.6).toFixed(2)}s steps(22, end) infinite alternate, plCaret 0.7s step-end infinite;
+}
+@keyframes plTyping {
+  0%, 15% { max-width: 0; }
+  85%, 100% { max-width: 100%; }
+}
+@keyframes plCaret { 50% { border-color: transparent; } }`
+            },
+            {
+                id: 2,
+                name: "توهج نيون",
+                html: (txt) => `<div class="pl-text pl-neon">${escapeHtml(txt)}</div>`,
+                css: (c, tc, ts, tsp) => `.pl-neon {
+  animation: plNeonGlow ${tsp}s ease-in-out infinite alternate;
+}
+@keyframes plNeonGlow {
+  from { text-shadow: 0 0 4px ${c}, 0 0 10px ${c}; opacity: 0.85; }
+  to { text-shadow: 0 0 10px ${c}, 0 0 22px ${c}, 0 0 34px ${c}; opacity: 1; }
+}`
+            },
+            {
+                id: 3,
+                name: "تأثير الجليتش",
+                html: (txt) => `<div class="pl-text pl-glitch" data-text="${escapeHtml(txt)}">${escapeHtml(txt)}</div>`,
+                css: (c, tc, ts, tsp) => `.pl-glitch {
+  position: relative;
+  animation: plGlitchSkew ${tsp}s infinite linear alternate-reverse;
+}
+.pl-glitch::before, .pl-glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  opacity: 0.8;
+}
+.pl-glitch::before { color: #06b6d4; z-index: -1; animation: plGlitch1 0.4s infinite linear alternate-reverse; }
+.pl-glitch::after { color: #f43f5e; z-index: -2; animation: plGlitch2 0.4s infinite linear alternate-reverse; }
+@keyframes plGlitchSkew {
+  0%, 90%, 100% { transform: skew(0deg); }
+  92% { transform: skew(8deg); }
+  96% { transform: skew(-8deg); }
+}
+@keyframes plGlitch1 { 0%, 100% { transform: translate(0); } 50% { transform: translate(-2px, 1px); } }
+@keyframes plGlitch2 { 0%, 100% { transform: translate(0); } 50% { transform: translate(2px, -1px); } }`
+            },
+            {
+                id: 4,
+                name: "التموج",
+                html: (txt) => {
+                    const words = txt.trim().split(/\s+/);
+                    const spans = words.map((w, i) => `<span style="animation-delay:${(i * 0.14).toFixed(2)}s">${escapeHtml(w)}</span>`).join(' ');
+                    return `<div class="pl-text pl-wave-text">${spans}</div>`;
+                },
+                css: (c, tc, ts, tsp) => `.pl-wave-text {
+  display: inline-flex;
+  gap: 0.28em;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.pl-wave-text span {
+  display: inline-block;
+  animation: plWaveWord ${tsp}s ease-in-out infinite;
+}
+@keyframes plWaveWord {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); color: ${c}; }
+}`
+            },
+            {
+                id: 5,
+                name: "لمعة معدنية",
+                html: (txt) => `<div class="pl-text pl-shimmer">${escapeHtml(txt)}</div>`,
+                css: (c, tc, ts, tsp) => `.pl-shimmer {
+  background: linear-gradient(110deg, ${tc} 35%, ${c} 50%, ${tc} 65%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: plShimmer ${(tsp * 1.4).toFixed(2)}s linear infinite;
+}
+@keyframes plShimmer {
+  0% { background-position: 150% 0; }
+  100% { background-position: -150% 0; }
+}`
+            },
+            {
+                id: 6,
+                name: "تلاشي متصاعد",
+                html: (txt) => `<div class="pl-text pl-fade-up">${escapeHtml(txt)}</div>`,
+                css: (c, tc, ts, tsp) => `.pl-fade-up {
+  animation: plFadeUp ${tsp}s cubic-bezier(0.16, 1, 0.3, 1) infinite alternate;
+}
+@keyframes plFadeUp {
+  0% { opacity: 0; transform: translateY(14px); }
+  100% { opacity: 1; transform: translateY(0); }
+}`
+            },
+            {
+                id: 7,
+                name: "النبض",
+                html: (txt) => `<div class="pl-text pl-heartbeat">${escapeHtml(txt)}</div>`,
+                css: (c, tc, ts, tsp) => `.pl-heartbeat {
+  animation: plHeartbeat ${tsp}s ease-in-out infinite;
+}
+@keyframes plHeartbeat {
+  0%, 100% { transform: scale(1); }
+  14% { transform: scale(1.1); }
+  28% { transform: scale(1); }
+  42% { transform: scale(1.07); }
+  70% { transform: scale(1); }
+}`
+            },
+            {
+                id: 8,
+                name: "تباعد حرفي",
+                html: (txt) => `<div class="pl-text pl-spacing">${escapeHtml(txt)}</div>`,
+                css: (c, tc, ts, tsp) => `.pl-spacing {
+  animation: plSpacing ${tsp}s ease-in-out infinite alternate;
+}
+@keyframes plSpacing {
+  0% { letter-spacing: -0.04em; opacity: 0.55; }
+  100% { letter-spacing: 0.14em; opacity: 1; }
+}`
+            },
+            {
+                id: 9,
+                name: "الكشف الستائري",
+                html: (txt) => `<div class="pl-text pl-wipe">${escapeHtml(txt)}</div>`,
+                css: (c, tc, ts, tsp) => `.pl-wipe {
+  display: inline-block;
+  animation: plWipe ${(tsp * 1.4).toFixed(2)}s cubic-bezier(0.77, 0, 0.175, 1) infinite alternate;
+}
+@keyframes plWipe {
+  0% { clip-path: inset(0 0 0 100%); opacity: 0.3; }
+  100% { clip-path: inset(0 0 0 0); opacity: 1; }
+}`
+            },
+            {
+                id: 10,
+                name: "القفز المرن",
+                html: (txt) => `<div class="pl-text pl-bounce-txt">${escapeHtml(txt)}</div>`,
+                css: (c, tc, ts, tsp) => `.pl-bounce-txt {
+  display: inline-block;
+  animation: plBounceTxt ${tsp}s ease-in-out infinite;
+}
+@keyframes plBounceTxt {
+  0%, 100% { transform: translateY(0) scale(1); }
+  40% { transform: translateY(-10px) scale(1.03); }
+  60% { transform: translateY(2px) scale(0.98); }
+}`
+            }
+        ];
+
+        // ================= STUDIO STATE =================
+        const state = {
+            loaderId: 1,
+            textAnimId: 1,
+            text: "جاري تجهيز تجربتك...",
+            loaderColor: "#f59e0b",
+            textColor: "#1e293b",
+            loaderSize: 75,
+            loaderSpeed: 1.2,
+            textSize: 20,
+            textSpeed: 1.5,
+            layout: "column", // column | column-reverse | row | loader-only | text-only
+            gap: 18,
+            darkStage: false
+        };
+
+        // Helper: Escape HTML
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+
+        // Helper: Get Loader HTML for Studio Stage
+        function getStudioLoaderHTML(id) {
+            switch(id) {
+                case 3: return `<div class="loader-3"><span></span><span></span><span></span></div>`;
+                case 4: return `<div class="loader-4"><span></span><span></span><span></span><span></span><span></span></div>`;
+                case 6: return `<div class="loader-6"><span></span><span></span></div>`;
+                case 8: return `<div class="loader-8"><span></span><span></span></div>`;
+                case 9: return `<div class="loader-9"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>`;
+                default: return `<div class="loader-${id}"></div>`;
+            }
+        }
+
+        // Helper: Get Text HTML for Studio Stage
+        function getStudioTextHTML(id, txt) {
+            const safe = escapeHtml(txt || "جاري التحميل...");
+            if (id === 3) {
+                return `<div class="preview-text-base txt-anim-3" data-text="${safe}">${safe}</div>`;
+            }
+            if (id === 4) {
+                const words = (txt || "جاري التحميل...").trim().split(/\s+/);
+                const spans = words.map((w, i) => `<span style="animation-delay:${(i * 0.14).toFixed(2)}s">${escapeHtml(w)}</span>`).join(' ');
+                return `<div class="preview-text-base txt-anim-4">${spans}</div>`;
+            }
+            return `<div class="preview-text-base txt-anim-${id}">${safe}</div>`;
+        }
+
+        // Sync CSS Custom Properties
+        function syncVariables() {
+            const root = document.documentElement.style;
+            root.setProperty('--loader-color', state.loaderColor);
+            root.setProperty('--text-color', state.textColor);
+            root.setProperty('--loader-size', `${state.loaderSize}px`);
+            root.setProperty('--loader-speed', `${state.loaderSpeed}s`);
+            root.setProperty('--text-size', `${state.textSize}px`);
+            root.setProperty('--text-speed', `${state.textSpeed}s`);
+            root.setProperty('--scene-gap', `${state.gap}px`);
+        }
+
+        // Render Loaders Grid (Tab 1)
+        function renderLoadersGrid() {
+            const grid = document.getElementById('loadersGrid');
+            grid.innerHTML = loadersData.map(item => {
+                const isActive = item.id === state.loaderId;
+                return `
+                    <button type="button" onclick="selectLoader(${item.id})"
+                        class="py-2.5 px-1.5 rounded-xl border text-center text-xs font-bold transition-all cursor-pointer
+                        ${isActive
+                            ? 'border-indigo-500 bg-indigo-50 text-indigo-600 shadow-2xs'
+                            : 'border-slate-200 bg-slate-50/70 text-slate-600 hover:border-indigo-300 hover:bg-white'}">
+                        ${item.shortName}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // Render Text Animations Grid (Tab 2)
+        function renderTextAnimsGrid() {
+            const grid = document.getElementById('textAnimsGrid');
+            grid.innerHTML = textAnimsData.map(item => {
+                const isActive = item.id === state.textAnimId;
+                return `
+                    <button type="button" onclick="selectTextAnim(${item.id})"
+                        class="py-2 px-1.5 rounded-xl border text-center text-[11px] font-bold transition-all cursor-pointer truncate
+                        ${isActive
+                            ? 'border-indigo-500 bg-indigo-50 text-indigo-600 shadow-2xs'
+                            : 'border-slate-200 bg-slate-50/70 text-slate-600 hover:border-indigo-300 hover:bg-white'}">
+                        ${item.name}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // Update Top Badge & Live Preview Stage
+        function renderLivePreview() {
+            const loaderObj = loadersData.find(l => l.id === state.loaderId);
+            const textObj = textAnimsData.find(t => t.id === state.textAnimId);
+            
+            // Update Top Right Badge
+            const badge = document.getElementById('sceneBadgeLabel');
+            if (state.layout === 'loader-only') {
+                badge.textContent = loaderObj.name;
+            } else if (state.layout === 'text-only') {
+                badge.textContent = textObj.name;
+            } else {
+                badge.textContent = `${loaderObj.name} • ${textObj.name}`;
+            }
+
+            // Compose Scene HTML
+            const loaderMarkup = getStudioLoaderHTML(state.loaderId);
+            const textMarkup = getStudioTextHTML(state.textAnimId, state.text);
+
+            let flexDir = 'column';
+            let content = `${loaderMarkup}${textMarkup}`;
+
+            if (state.layout === 'column-reverse') {
+                flexDir = 'column-reverse';
+            } else if (state.layout === 'row') {
+                flexDir = 'row';
+            } else if (state.layout === 'loader-only') {
+                content = loaderMarkup;
+            } else if (state.layout === 'text-only') {
+                content = textMarkup;
+            }
+
+            const sceneHTML = `<div style="display:flex; flex-direction:${flexDir}; align-items:center; justify-content:center; gap:${state.gap}px; flex-wrap:wrap;">${content}</div>`;
+            
+            document.getElementById('sceneMountPoint').innerHTML = sceneHTML;
+            document.getElementById('fullscreenMountPoint').innerHTML = sceneHTML;
+        }
+
+        // Generate Unified Production HTML + CSS Code
+        function generateUnifiedCode() {
+            const loaderObj = loadersData.find(l => l.id === state.loaderId);
+            const textObj = textAnimsData.find(t => t.id === state.textAnimId);
+            const txtValue = state.text || "جاري التحميل...";
+
+            let flexDirection = "column";
+            if (state.layout === "column-reverse") flexDirection = "column-reverse";
+            if (state.layout === "row") flexDirection = "row";
+
+            let innerHTML = "";
+            let cssBlocks = [];
+
+            cssBlocks.push(`.preloader-scene {
+  display: flex;
+  flex-direction: ${flexDirection};
+  align-items: center;
+  justify-content: center;
+  gap: ${state.gap}px;
+}`);
+
+            if (state.layout !== "text-only") {
+                innerHTML += `  ${loaderObj.html}\n`;
+                cssBlocks.push(`/* حركة اللودر: ${loaderObj.name} */\n${loaderObj.css(state.loaderColor, state.loaderSize, state.loaderSpeed)}`);
+            }
+
+            if (state.layout !== "loader-only") {
+                innerHTML += `  ${textObj.html(txtValue)}\n`;
+                cssBlocks.push(`/* حركة النص: ${textObj.name} */
+.pl-text {
+  color: ${state.textColor};
+  font-size: ${state.textSize}px;
+  font-weight: 700;
+  font-family: 'Cairo', system-ui, sans-serif;
+  text-align: center;
+}
+${textObj.css(state.loaderColor, state.textColor, state.textSize, state.textSpeed)}`);
+            }
+
+            return `<div class="preloader-scene" dir="rtl">\n${innerHTML}</div>\n\n<style>\n${cssBlocks.join('\n\n')}\n</style>`;
+        }
+
+        // Refresh Studio
+        function updateStudio() {
+            syncVariables();
+            renderLivePreview();
+            document.getElementById('modalCodeContent').textContent = generateUnifiedCode();
+        }
+
+        // Global Selection Functions
+        window.selectLoader = function(id) {
+            state.loaderId = id;
+            renderLoadersGrid();
+            updateStudio();
+        };
+
+        window.selectTextAnim = function(id) {
+            state.textAnimId = id;
+            renderTextAnimsGrid();
+            updateStudio();
+        };
+
+        // ================= TABS SWITCHING =================
+        document.querySelectorAll('.studio-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const target = tab.dataset.tab;
+                document.querySelectorAll('.studio-tab').forEach(t => {
+                    t.classList.remove('bg-white', 'text-indigo-600', 'shadow-xs');
+                    t.classList.add('text-slate-600');
+                });
+                tab.classList.remove('text-slate-600');
+                tab.classList.add('bg-white', 'text-indigo-600', 'shadow-xs');
+
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+                document.getElementById(`tab-${target}`).classList.remove('hidden');
+            });
+        });
+
+        // ================= CONTROLS EVENT LISTENERS =================
+        // Tab 1 Sliders
+        document.getElementById('loaderSizeRange').addEventListener('input', (e) => {
+            state.loaderSize = parseInt(e.target.value);
+            document.getElementById('loaderSizeBadge').textContent = `${state.loaderSize}px`;
+            updateStudio();
+        });
+        document.getElementById('loaderSpeedRange').addEventListener('input', (e) => {
+            state.loaderSpeed = parseFloat(e.target.value);
+            document.getElementById('loaderSpeedBadge').textContent = `${state.loaderSpeed}s`;
+            updateStudio();
+        });
+
+        // Tab 2 Controls
+        document.getElementById('customTextInput').addEventListener('input', (e) => {
+            state.text = e.target.value;
+            updateStudio();
+        });
+        document.getElementById('textSizeRange').addEventListener('input', (e) => {
+            state.textSize = parseInt(e.target.value);
+            document.getElementById('textSizeBadge').textContent = `${state.textSize}px`;
+            updateStudio();
+        });
+        document.getElementById('textSpeedRange').addEventListener('input', (e) => {
+            state.textSpeed = parseFloat(e.target.value);
+            document.getElementById('textSpeedBadge').textContent = `${state.textSpeed}s`;
+            updateStudio();
+        });
+
+        // Tab 3 Loader Color Swatches & Picker
+        function setLoaderColor(hex) {
+            state.loaderColor = hex;
+            document.getElementById('loaderColorPicker').value = hex;
+            document.querySelectorAll('#loaderColorSwatches button').forEach(btn => {
+                if (btn.dataset.color.toLowerCase() === hex.toLowerCase()) {
+                    btn.classList.add('ring-2', 'ring-offset-2', 'ring-indigo-500');
+                } else {
+                    btn.classList.remove('ring-2', 'ring-offset-2', 'ring-indigo-500');
+                }
+            });
+            updateStudio();
+        }
+        document.querySelectorAll('#loaderColorSwatches button').forEach(btn => {
+            btn.addEventListener('click', () => setLoaderColor(btn.dataset.color));
+        });
+        document.getElementById('loaderColorPicker').addEventListener('input', (e) => setLoaderColor(e.target.value));
+
+        // Tab 3 Text Color Swatches & Picker
+        function setTextColor(hex) {
+            state.textColor = hex;
+            document.getElementById('textColorPicker').value = hex;
+            document.querySelectorAll('#textColorSwatches button').forEach(btn => {
+                if (btn.dataset.color.toLowerCase() === hex.toLowerCase()) {
+                    btn.classList.add('ring-2', 'ring-offset-2', 'ring-indigo-500');
+                } else {
+                    btn.classList.remove('ring-2', 'ring-offset-2', 'ring-indigo-500');
+                }
+            });
+            updateStudio();
+        }
+        document.querySelectorAll('#textColorSwatches button').forEach(btn => {
+            btn.addEventListener('click', () => setTextColor(btn.dataset.color));
+        });
+        document.getElementById('textColorPicker').addEventListener('input', (e) => setTextColor(e.target.value));
+
+        // Tab 3 Layout Buttons
+        document.querySelectorAll('.layout-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.layout = btn.dataset.layout;
+                document.querySelectorAll('.layout-btn').forEach(b => {
+                    b.classList.remove('border-indigo-500', 'bg-indigo-50', 'text-indigo-600');
+                    b.classList.add('border-slate-200', 'text-slate-600');
+                });
+                btn.classList.remove('border-slate-200', 'text-slate-600');
+                btn.classList.add('border-indigo-500', 'bg-indigo-50', 'text-indigo-600');
+                updateStudio();
+            });
+        });
+
+        // Tab 3 Gap Slider
+        document.getElementById('gapRange').addEventListener('input', (e) => {
+            state.gap = parseInt(e.target.value);
+            document.getElementById('gapBadge').textContent = `${state.gap}px`;
+            updateStudio();
+        });
+
+        // Stage Light/Dark Background Toggle
+        document.getElementById('stageBgToggle').addEventListener('click', () => {
+            state.darkStage = !state.darkStage;
+            const stage = document.getElementById('liveStage');
+            const fsModal = document.getElementById('fullscreenModal');
+            const sun = document.getElementById('sunIcon');
+            const moon = document.getElementById('moonIcon');
+
+            if (state.darkStage) {
+                stage.classList.remove('bg-white');
+                stage.classList.add('bg-slate-900');
+                fsModal.classList.remove('bg-white');
+                fsModal.classList.add('bg-slate-900');
+                sun.classList.remove('hidden');
+                moon.classList.add('hidden');
+                if (state.textColor === '#1e293b') setTextColor('#ffffff');
+            } else {
+                stage.classList.remove('bg-slate-900');
+                stage.classList.add('bg-white');
+                fsModal.classList.remove('bg-slate-900');
+                fsModal.classList.add('bg-white');
+                sun.classList.add('hidden');
+                moon.classList.remove('hidden');
+                if (state.textColor === '#ffffff') setTextColor('#1e293b');
+            }
+        });
+
+        // Fullscreen Modal
+        document.getElementById('fullscreenBtn').addEventListener('click', () => {
+            const modal = document.getElementById('fullscreenModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        });
+        document.getElementById('closeFullscreenBtn').addEventListener('click', () => {
+            const modal = document.getElementById('fullscreenModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        });
+
+        // Code Preview Modal
+        document.getElementById('openCodeModalBtn').addEventListener('click', () => {
+            const modal = document.getElementById('codePreviewModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        });
+        document.getElementById('closeCodeModalBtn').addEventListener('click', () => {
+            const modal = document.getElementById('codePreviewModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        });
+
+        // Copy Code Function
+        function triggerCopy() {
+            const code = generateUnifiedCode();
+            const textarea = document.createElement('textarea');
+            textarea.value = code;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                const toast = document.getElementById('toast');
+                const btnLabel = document.getElementById('copyBtnLabel');
+                btnLabel.textContent = "تم نسخ الكود بنجاح!";
+                toast.classList.remove('opacity-0', 'translate-y-3');
+                setTimeout(() => {
+                    btnLabel.textContent = "نسخ كود HTML و CSS";
+                    toast.classList.add('opacity-0', 'translate-y-3');
+                }, 2200);
+            } catch (err) {
+                console.error(err);
+            }
+            document.body.removeChild(textarea);
+        }
+
+        document.getElementById('copyCodeBtn').addEventListener('click', triggerCopy);
+        document.getElementById('modalCopyBtn').addEventListener('click', triggerCopy);
+
+        // Initialize
+        renderLoadersGrid();
+        renderTextAnimsGrid();
+        updateStudio();
+    </script>
+</body>
+</html>
