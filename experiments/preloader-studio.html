@@ -390,7 +390,7 @@
     </style>
     <meta name="theme-color" content="#101316">
     <link rel="icon" href="../mark.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="./studio-shell.css?v=2">
+    <link rel="stylesheet" href="./studio-shell.css?v=3">
 </head>
 <body class="studio">
 <div class="studio-wrap">
@@ -403,8 +403,12 @@
             <div><div class="studio-kicker"><i></i> تجارب الحركة</div><h1>استوديو اللودر<span>.</span></h1><p>اضبط الحركة والنص، عاين النتيجة، وانسخ الكود الجاهز.</p></div>
             <span class="studio-meta" dir="ltr">EXPERIMENT / 01</span>
         </div>
-        <div class="studio-workbench">
-            <section class="studio-panel studio-stage-panel" aria-labelledby="previewHeading">
+        <div class="studio-view-switch" role="group" aria-label="تبديل شاشة الاستوديو">
+            <button type="button" data-workbench-view="preview" aria-pressed="true" aria-controls="studio-preview">المعاينة</button>
+            <button type="button" data-workbench-view="settings" aria-pressed="false" aria-controls="studio-settings">الإعدادات</button>
+        </div>
+        <div class="studio-workbench" data-view="preview">
+            <section id="studio-preview" class="studio-panel studio-stage-panel" aria-labelledby="previewHeading">
                 <header class="panel-heading"><div><span class="studio-meta" dir="ltr">01 / PREVIEW</span><h2 id="previewHeading">المعاينة الحية</h2></div><span class="studio-live"><i></i> مباشر</span></header>
         <!-- TOP SECTION: Live Preview Stage -->
         <div id="liveStage" class="relative min-h-[270px] p-6 flex flex-col items-center justify-center transition-colors duration-300 bg-white">
@@ -444,7 +448,7 @@
             </section>
 
         <!-- BOTTOM SECTION: Clean Tabbed Control Panel -->
-        <section class="studio-panel studio-inspector" aria-labelledby="settingsHeading">
+        <section id="studio-settings" class="studio-panel studio-inspector" aria-labelledby="settingsHeading">
             <header class="panel-heading"><div><span class="studio-meta" dir="ltr">02 / CONTROLS</span><h2 id="settingsHeading">اضبط اللقطة</h2></div></header>
             <div class="inspector-body">
             
@@ -580,6 +584,11 @@
             </div>
 
             <!-- ALWAYS VISIBLE BOTTOM ACTION BAR (Wide Blue Copy Button + Code Preview Toggle) -->
+            <div class="inspector-pager" aria-label="صفحات الإعدادات">
+                <button id="inspector-prev" type="button">السابق</button>
+                <span id="inspector-count" role="status" dir="ltr"></span>
+                <button id="inspector-next" type="button">التالي</button>
+            </div>
             </div>
             <div class="studio-export pt-1 flex items-center gap-2.5">
                 <button type="button" id="copyCodeBtn" class="flex-1 py-3.5 px-5 rounded-2xl bg-[#4f46e5] hover:bg-[#4338ca] active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2.5 transition-all cursor-pointer">
@@ -1233,6 +1242,29 @@ ${textObj.css(state.loaderColor, state.textColor, state.textSize, state.textSpee
             if (restoreFocus) document.querySelector('#textAnimsGrid [aria-pressed="true"]')?.focus({preventScroll:true});
         };
 
+        // Scale the same workspace across desktop, portrait and short landscape screens.
+        const bench = document.querySelector('.studio-workbench');
+        const viewButtons = [...document.querySelectorAll('[data-workbench-view]')];
+        viewButtons.forEach(button => button.addEventListener('click', () => {
+            bench.dataset.view = button.dataset.workbenchView;
+            viewButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+        }));
+        const prevPanel = document.getElementById('inspector-prev');
+        const nextPanel = document.getElementById('inspector-next');
+        const panelCount = document.getElementById('inspector-count');
+        let inspectorPage = 0;
+        function showInspectorPage(change = 0, reset = false) {
+            const active = document.querySelector('.tab-panel:not(.hidden)');
+            if (!active) return;
+            const groups = [...active.children];
+            inspectorPage = reset ? 0 : (inspectorPage + change + groups.length) % groups.length;
+            groups.forEach((group, i) => { group.dataset.activeGroup = String(i === inspectorPage); });
+            panelCount.textContent = (inspectorPage + 1) + ' / ' + groups.length;
+        }
+        prevPanel.addEventListener('click', () => showInspectorPage(-1));
+        nextPanel.addEventListener('click', () => showInspectorPage(1));
+        showInspectorPage();
+
         // ================= TABS SWITCHING =================
         document.querySelectorAll('.studio-tab').forEach(tab => {
             tab.addEventListener('click', () => {
@@ -1247,6 +1279,7 @@ ${textObj.css(state.loaderColor, state.textColor, state.textSize, state.textSpee
 
                 document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
                 document.getElementById(`tab-${target}`).classList.remove('hidden');
+                showInspectorPage(0, true);
             });
         });
 

@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css">
-<script src="./gallery.js" defer></script>
+<link rel="stylesheet" href="./style.css?v=2">
+<script src="./gallery.js?v=2" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -24,7 +24,7 @@
 </section>
 <section aria-labelledby="collection">
 <div class="collection"><h2 id="collection">التجارب</h2><span class="micro" dir="ltr">COLLECTION / 01</span></div>
-<div class="grid">
+<div class="grid" id="gallery-cards">
 <article class="card" aria-labelledby="preloader-title">
 <a class="stage" href="./experiments/preloader-studio.html" aria-label="افتح معاينة استوديو اللودر">
   <span class="stage-index micro" dir="ltr">FIG. 01</span>
@@ -53,6 +53,11 @@
 </div>
 </article>
 </div>
+<nav id="gallery-pages" aria-label="بطاقات المعرض" hidden>
+    <button type="button" class="button secondary" id="card-prev">السابق</button>
+    <span id="card-count" role="status" dir="ltr"></span>
+    <button type="button" class="button secondary" id="card-next">التالي</button>
+</nav>
 </section>
 </main>
 <footer><span dir="ltr">DESIGN STUDIO</span><span>تصميم وتجارب باسل غانم</span></footer>
