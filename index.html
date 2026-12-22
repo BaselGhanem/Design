@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101316">
-<meta name="description" content="معرض تفاعلي لتجارب التصميم والحركة، يبدأ باستوديو اللودر.">
+<meta name="description" content="معرض تفاعلي لتجارب التصميم والحركة، يبدأ باستوديو اللودر وPower BI Motion Studio.">
 <title>Design Studio | معرض التجارب</title>
 <link rel="icon" href="./mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=2">
-<script src="./gallery.js?v=2" defer></script>
+<link rel="stylesheet" href="./style.css?v=3">
+<script src="./gallery.js?v=3" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -23,7 +23,7 @@
 <p>معرض للتجارب اللي تستاهل تشوفها وهي شغالة. جرّبها، افتح الكود، وخذ منها اللي بناسب مشروعك.</p>
 </section>
 <section aria-labelledby="collection">
-<div class="collection"><h2 id="collection">التجارب</h2><span class="micro" dir="ltr">COLLECTION / 01</span></div>
+<div class="collection"><h2 id="collection">التجارب</h2><span class="micro" dir="ltr">COLLECTION / 02</span></div>
 <div class="grid" id="gallery-cards">
 <article class="card" aria-labelledby="preloader-title">
 <a class="stage" href="./experiments/preloader-studio.html" aria-label="افتح معاينة استوديو اللودر">
@@ -51,6 +51,16 @@
 <button class="button secondary" id="view-code" type="button" aria-haspopup="dialog">عرض الكود <b aria-hidden="true">&lt;/&gt;</b></button>
 </div>
 </div>
+</article>
+<article class="card" aria-labelledby="powerbi-title">
+<a class="stage" href="./experiments/powerbi-motion-studio.html" aria-label="افتح Power BI Motion Studio">
+<span class="stage-index micro" dir="ltr">FIG. 02</span><span class="stage-live"><i></i> معاينة حية</span>
+<span class="orbit" aria-hidden="true"><svg viewBox="0 0 360 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect x="25" y="25" width="310" height="190" rx="20" fill="#13262c" stroke="#ddf89545"/>
+<path d="M48 88H310M48 126H310M48 164H310" stroke="#d7edff" stroke-opacity=".12" stroke-dasharray="3 6"/>
+<rect x="64" y="115" width="32" height="60" rx="5" fill="#73ded2"/><rect x="119" y="83" width="32" height="92" rx="5" fill="#ddf895"/><rect x="174" y="103" width="32" height="72" rx="5" fill="#73ded2"/><rect x="229" y="57" width="32" height="118" rx="5" fill="#ddf895"/><path d="M62 115L137 83L190 103L245 57L303 43" stroke="#b2aeff" stroke-width="3" stroke-linecap="round" class="chart-trace"/><circle cx="303" cy="43" r="5" fill="#ddf895"/><text x="48" y="49" fill="#c5d9d3" font-size="10" font-family="monospace">POWER BI / MOTION</text><path d="M48 188H310" stroke="#ddf895" stroke-opacity=".45"/>
+</svg></span><span class="stage-note micro" dir="ltr">DAX / VISUAL DESIGN</span></a>
+<div class="card-body"><div class="tags"><span>حركة وذكاء اصطناعي</span><span dir="ltr">POWER BI / DAX</span></div><h3 id="powerbi-title">Power BI Motion Studio</h3><p>اختار الرسم والحقول والالوان والمؤثرات، وشوف المعاينة الحية. احصل على برومبت متكامل لتوليد مرئيات DAX وHTML.</p><div class="actions"><a class="button primary" href="./experiments/powerbi-motion-studio.html">افتح الاستوديو ↗</a></div></div>
 </article>
 </div>
 <nav id="gallery-pages" aria-label="بطاقات المعرض" hidden>

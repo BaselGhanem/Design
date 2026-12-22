@@ -1,0 +1,248 @@
+(() => {
+'use strict';
+const $=id=>document.getElementById(id), form=$('brief');
+const charts=[
+ ['bar','Clustered bar chart','Bars','category'],['column','Clustered column chart','Bars','category'],
+ ['stackbar','Stacked bar chart','Bars','category series'],['stackcol','Stacked column chart','Bars','category series'],
+ ['pctbar','100% stacked bar chart','Bars','category series'],['pctcol','100% stacked column chart','Bars','category series'],
+ ['line','Line chart','Trends','category'],['area','Area chart','Trends','category'],['stackarea','Stacked area chart','Trends','category series'],['pctarea','100% stacked area chart','Trends','category series'],
+ ['combo','Line and clustered column','Trends','category secondary'],['combostack','Line and stacked column','Trends','category series secondary'],
+ ['ribbon','Ribbon chart','Trends','category series'],['pie','Pie chart','Composition','category'],['donut','Donut chart','Composition','category'],['treemap','Treemap','Composition','category'],['waterfall','Waterfall chart','Comparison','category'],['funnel','Funnel chart','Comparison','category'],
+ ['scatter','Scatter chart','Relationship','category secondary'],['card','Card','Indicators',''],['kpi','KPI','Indicators','category target'],['gauge','Gauge','Indicators','target'],['multi','Multi-row card','Indicators','secondary'],['table','Table','Details','category'],['matrix','Matrix','Details','category series'],['map','Bubble map (native)','Maps','geo'],['filledmap','Filled map (native)','Maps','geo'],
+ ['bullet','Bullet chart','Custom','category target'],['ring','Progress ring','Custom','target'],['heat','Heatmap','Custom','category series'],['lollipop','Lollipop chart','Custom','category']
+];
+const palettes=[
+ ['Aurora','#102027','#e8f7f4','#62ded2','#ddf895','#a7a6f8','#668a99'],['Midnight Neon','#101629','#edf4ff','#36ddfb','#b19bff','#f772c9','#788abd'],
+ ['Executive Gold','#171b20','#f8f4e9','#d8ba71','#7db8c7','#a6947a','#a4aabd'],['Carbon Lime','#191e21','#f6f8ef','#ddf895','#8abec0','#b0adf2','#777e8b'],
+ ['Royal Violet','#211b33','#fff6ff','#ba99f7','#ffce89','#8be2cf','#9c8cb9'],['Ember','#2a1a20','#fff1e8','#ff916a','#f2ce85','#d99af1','#8a727e'],
+ ['Oceanic','#0b2635','#e4f6ff','#52b4e9','#9ceaf2','#78e1aa','#6292a5'],['Deep Forest','#132b24','#effaf3','#68d4a5','#cfe38b','#f8bc82','#6e9584'],
+ ['Snow & Ink','#f4f7f8','#15272e','#087e89','#6552be','#c46f25','#6e7e92'],['Pearl Rose','#fbf4f3','#421f37','#b14778','#6c6dc0','#987530','#795a77'],
+ ['Sage Linen','#f3f4ec','#263a30','#497f64','#a26b36','#695c9a','#6c877e'],['Studio Blue','#eef4ff','#172f55','#2c63d5','#168477','#a65d28','#63749e'],
+ ['Black & Ice','#111519','#f6fbff','#f1f6fa','#7bdede','#9cadd8','#677582'],['Cobalt Sunset','#182346','#f5f6ff','#7399ff','#ffb68a','#d9d58b','#8195bf']
+];
+const effects=[
+ ['still','Static / no motion','Basic','No CSS animation; fully visible static chart.'],
+ ['neon','Neon Pulse','Light','Gentle animated glow around the card edge.'],
+ ['glass','Glass Reflection','Light','Moving soft reflection on a translucent surface.'],
+ ['aurora','Aurora Flow','Atmosphere','Slow moving aurora gradient behind the chart.'],
+ ['holo','Holographic','Atmosphere','Iridescent gradient reflection behind marks.'],
+ ['liquid','Liquid Gradient','Atmosphere','Smooth shifting liquid background.'],
+ ['metal','Metallic Sweep','Light','Narrow metallic highlight sweeps across the surface.'],
+ ['radar','Radar Sweep','Atmosphere','Subtle rotating radar ray behind the chart.'],
+ ['border','Animated Border','Light','Traveling accent around the card outline.'],
+ ['shimmer','Silk Shimmer','Light','Gentle soft sheen across the surface.'],
+ ['pulse','Ambient Pulse','Atmosphere','Slow ambient background light breathing.'],
+ ['float','Floating Orbs','Atmosphere','Soft background orbs drifting vertically.'],
+ ['slide','Slide Reveal','Entrance','Decorative accent moves into place; real data already visible.'],
+ ['fade','Fade & Scale','Entrance','Decorative halo fades and expands, not the data.'],
+ ['tilt','3D Hover Lift','Interactive','A dimensional decorative shadow on hover.'],
+ ['spot','Spotlight','Interactive','Moving spotlight behind marks, hover optional.'],
+ ['ripple','Ripple Rings','Atmosphere','Expanding decorative rings behind chart.'],
+ ['wave','Wave Motion','Atmosphere','Gentle moving wave pattern in background.'],
+ ['draw','Line Trace','Series','A decorative line trace overlay on static chart.'],
+ ['grow','Bar Growth Overlay','Series','Decorative highlight travels along static bars; never hides values.'],
+ ['segments','Segment Reveal Overlay','Series','Decorative sweep over an already visible segment.'],
+ ['spark','Spark Trail','Series','Accent spark travels along a decorative path.'],
+ ['comet','Comet Glow','Light','Soft comet travels across the card.'],
+ ['grid','Grid Scan','Atmosphere','Subtle grid scanner moves behind data.'],
+ ['orbit','Orbit Halo','Atmosphere','Soft orbital halo appears behind chart.'],
+ ['bloom','Light Bloom','Entrance','Ambient halo blooms on entry.'],
+ ['prism','Prism Shift','Light','Tri-color prism reflection.'],
+ ['ribbon','Ribbon Sweep','Light','Slanted narrow luminous stripe across canvas.'],
+ ['dots','Stardust','Atmosphere','Sparse slow-moving dot field behind data.'],
+ ['focus','Focus Frame','Entrance','Focus frame transitions into place.'],
+ ['underline','Header Underline','Entrance','Accent line draws below the visual header.'],
+ ['heartbeat','Heartbeat Glow','Light','Two subtle edge-glow pulses, never blink.']
+];
+const fieldMeta={
+ category:['Category / Axis / Rows','مثلاً: DimDate[Month]'],
+ series:['Legend / Series / Columns','مثلاً: DimProduct[Category]'],
+ secondary:['Second measure / Y value','مثلاً: [Net Profit] او FactSales[Cost]'],
+ target:['Target measure / field','مثلاً: [Sales Target]'],
+ geo:['Location / geography field','مثلاً: DimCustomer[Country]']
+};
+const state={chart:null,palette:null,effect:null,step:0,filter:'All',paused:false,extra:{}};
+const get=id=>$(id)?.value.trim()||'', esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const currentChart=()=>charts.find(c=>c[0]===state.chart), currentPalette=()=>palettes[state.palette], currentEffect=()=>effects.find(e=>e[0]===state.effect);
+const selectedFields=()=>currentChart()?.[3].split(' ').filter(Boolean)||[];
+const paletteVar=['--chart-bg','--fg','--c1','--c2','--c3','--c4'];
+const C=['var(--c1)','var(--c2)','var(--c3)','var(--c4)'];
+const svg=(s)=>'<svg viewBox="0 0 480 200" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustrative sample chart">'+s+'</svg>';
+const rect=(x,y,w,h,c,rx=5,cl='')=>'<rect x="'+x+'" y="'+y+'" width="'+Math.max(0,w)+'" height="'+Math.max(0,h)+'" rx="'+rx+'" fill="'+c+'" class="'+cl+'"/>';
+const tx=(x,y,s,anchor='start',sz=11,opacity=1)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="'+sz+'" opacity="'+opacity+'">'+esc(s)+'</text>';
+const ln=(x,y,x2,y2,c='currentColor',op=.2,w=1)=>'<line x1="'+x+'" y1="'+y+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" opacity="'+op+'" stroke-width="'+w+'"/>';
+const circ=(x,y,r,c,op=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" opacity="'+op+'"/>';
+const vals=[78,54,91,66,43,83], cats=['Jan','Feb','Mar','Apr','May','Jun'], series=[31,47,22,39,51,27];
+function chartSvg(kind,mini=false) {
+ const labels=mini?false:$('labels').checked,axes=mini?false:$('axes').checked;
+ const rows=Math.min(6, Math.max(1,Number(get('topN'))||6)); let s='';
+ const fmt=n=>get('format').startsWith('Percentage')?n+'%':get('format').startsWith('Decimal')?n+'.00':get('format').startsWith('JOD')?'JD '+n:get('format').startsWith('USD')?'$'+n:get('format').startsWith('Compact')?n+'K':String(n);
+ const order=Array.from({length:rows},(_,i)=>i);
+ if(get('sort')==='Value descending')order.sort((a,b)=>vals[b]-vals[a]);else if(get('sort')==='Value ascending')order.sort((a,b)=>vals[a]-vals[b]);else if(get('sort')==='Category ascending')order.sort((a,b)=>cats[a].localeCompare(cats[b]));
+ const v=order.map(i=>vals[i]),v2=order.map(i=>series[i]),names=order.map(i=>cats[i]);
+ const grid=()=>{if(axes){for(let i=0;i<4;i++)s+=ln(38,24+i*46,454,24+i*46);s+=ln(38,15,38,162);}};
+ const x=i=>55+i*(385/Math.max(1,rows-1));
+ const y=n=>162-n*1.45;
+ const poly=(arr,color,width=3)=>'<polyline points="'+arr.map((n,i)=>x(i)+','+y(n)).join(' ')+'" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round" stroke-linejoin="round" fill="none"/>';
+ const colLabels=()=>{if(axes)names.forEach((n,i)=>s+=tx(x(i),185,n,'middle',10,.75))};
+ if(['column','stackcol','pctcol','combo','combostack'].includes(kind)){
+ grid();const stack=['stackcol','pctcol','combostack'].includes(kind), pct=kind==='pctcol', max=stack&&!pct?150:100;
+ const space=400/rows,bw=Math.min(42,space*.64);
+ v.forEach((n,i)=>{let a=pct?n/(n+v2[i])*100:n,b=pct?100-a:v2[i],left=40+i*space+(space-bw)/2,h=a/max*145,h2=b/max*145;s+=rect(left,162-h,bw,h,C[0]);if(stack)s+=rect(left,162-h-h2,bw,h2,C[1],3);if(labels)s+=tx(left+bw/2,Math.max(12,157-h-(stack?h2:0)),fmt(pct?100:n),'middle',10);if(axes)s+=tx(left+bw/2,181,names[i],'middle',10,.7);});
+ if(kind.startsWith('combo')){const pts=v2.map((n,i)=>(40+i*space+space/2)+','+(162-n*2.2)).join(' ');s+='<polyline points="'+pts+'" stroke="'+C[2]+'" stroke-width="3" fill="none"/>';v2.forEach((n,i)=>s+=circ(40+i*space+space/2,162-n*2.2,3,C[2]));}
+ }else if(['bar','stackbar','pctbar','lollipop'].includes(kind)){
+ const stack=kind.includes('stack')||kind==='pctbar',pct=kind==='pctbar',max=stack&&!pct?150:100,rh=168/rows;
+ v.forEach((n,i)=>{const yy=12+i*rh,hh=Math.min(21,rh*.64),a=pct?n/(n+v2[i])*100:n,b=pct?100-a:v2[i],w=a/max*350,w2=b/max*350;if(axes)s+=tx(8,yy+hh*.75,names[i],'start',11,.8);
+ if(kind==='lollipop'){s+=ln(52,yy+hh/2,52+w,yy+hh/2,C[0],1,4)+circ(52+w,yy+hh/2,6,C[1]);}else{s+=rect(52,yy,350,hh,'#879ba221',4)+rect(52,yy,w,hh,C[0],4);if(stack)s+=rect(52+w,yy,w2,hh,C[1],4);}
+ if(labels)s+=tx(Math.min(466,58+w+(stack?w2:0)),yy+hh*.75,fmt(pct?100:n),'start',10);});
+ }else if(['line','area','stackarea','pctarea','ribbon'].includes(kind)){
+ grid();const pct=kind==='pctarea',stack=kind.includes('stack')||pct||kind==='ribbon',base=v.map((n,i)=>pct?n/(n+v2[i])*100:stack?n*.68:n),upper=v.map((n,i)=>pct?100:Math.min(100,base[i]+v2[i]*.55));
+ const area=(arr,color,lower)=>'<path d="M'+arr.map((n,i)=>x(i)+' '+y(n)).join(' L')+' L'+lower.map((n,i)=>x(i)+' '+y(n)).reverse().join(' L')+' Z" fill="'+color+'" opacity=".52"/>';
+ if(kind!=='line'){s+=area(base,C[0],base.map(()=>0));if(stack)s+=area(upper,C[1],base);}
+ s+=poly(base,C[0]);if(stack)s+=poly(upper,C[1]);base.forEach((n,i)=>{s+=circ(x(i),y(n),3.5,C[0]);if(labels)s+=tx(x(i),y(n)-9,fmt(Math.round(n)),'middle',9);});colLabels();
+ }else if(['pie','donut','ring'].includes(kind)){
+ const cx=170,cy=99,r=70,parts=kind==='ring'?[78,22]:[36,28,21,15];let offset=0;
+ parts.forEach((n,i)=>{const c=kind==='ring'&&i===1?'#849b9f29':C[i%4],len=2*Math.PI*r*n/100;s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="'+c+'" stroke-width="'+(kind==='pie'?70:27)+'" stroke-dasharray="'+len+' '+(2*Math.PI*r)+'" stroke-dashoffset="'+(-offset)+'" transform="rotate(-90 '+cx+' '+cy+')"/>';offset+=len;});
+ if(kind==='pie')s+=circ(cx,cy,35,'var(--chart-bg)');
+ if(kind!=='pie')s+=tx(cx,cy+9,kind==='ring'?'78%':'100%','middle',27);
+ // pie: solid center wedges rather than donut with oversized stroke
+ if(kind==='pie'){s='';let ang=-Math.PI/2;parts.forEach((n,i)=>{const a=ang+n*Math.PI*2/100;s+='<path d="M170 99 L'+(170+81*Math.cos(ang))+' '+(99+81*Math.sin(ang))+' A81 81 0 '+(n>50?1:0)+' 1 '+(170+81*Math.cos(a))+' '+(99+81*Math.sin(a))+' Z" fill="'+C[i]+'"/>';ang=a;});}
+ if(labels)parts.forEach((n,i)=>{if(kind==='ring'&&i>0)return;s+=rect(295,40+i*34,10,10,C[i],3)+tx(314,49+i*34,(kind==='ring'?'Progress':'Segment '+(i+1))+'   '+n+'%','start',12);});
+ }else if(kind==='card'||kind==='kpi'||kind==='multi'){
+ if(kind==='multi'){s+=tx(24,35,'METRIC 1','start',12,.7)+tx(24,94,'842.5K','start',43)+ln(240,25,240,160)+tx(260,35,'METRIC 2','start',12,.7)+tx(260,94,'126.8K','start',43);}
+ else{s+=tx(24,102,get('format').startsWith('Percentage')?'84.3%':get('format').startsWith('JOD')?'JD 842K':get('format').startsWith('USD')?'$842K':get('format').startsWith('Whole')?'842,500':'842.5K','start',46)+tx(27,133,'+12.8%  vs previous','start',14,.85);if(kind==='kpi')s+=tx(28,158,'Target  800K','start',12,.7)+'<path d="M310 150 L339 120 L365 129 L393 72 L427 62 L451 28" stroke="'+C[0]+'" stroke-width="4" fill="none"/>';else s+='<path d="M310 150 L339 120 L365 129 L393 72 L427 62 L451 28" stroke="'+C[0]+'" stroke-width="4" stroke-linecap="round" fill="none"/>';}
+ }else if(kind==='gauge'){
+ s+='<path d="M125 151 A115 115 0 0 1 355 151" stroke="#879ba233" stroke-width="27" stroke-linecap="round" fill="none"/><path d="M125 151 A115 115 0 0 1 329 78" stroke="'+C[0]+'" stroke-width="27" stroke-linecap="round" fill="none"/>'+tx(240,136,'78%','middle',40)+tx(240,171,'Target 100%','middle',13,.7);
+ }else if(kind==='bullet'){
+ s+=rect(40,65,400,51,'#879ba230',7)+rect(40,65,286,51,'#879ba245',7)+rect(40,75,312,30,C[0],5)+ln(378,53,378,129,C[1],1,4)+tx(42,150,'Actual 78%','start',14)+tx(438,150,'Target 84%','end',14,.8);
+ }else if(kind==='funnel'){
+ [360,278,204,136].forEach((w,i)=>{const next=[278,204,136,90][i],yy=8+i*46;s+='<path d="M'+(240-w/2)+' '+yy+' H'+(240+w/2)+' L'+(240+next/2)+' '+(yy+39)+' H'+(240-next/2)+' Z" fill="'+C[i]+'" opacity=".9"/>';if(labels)s+=tx(240,yy+25,[100,77,56,38][i]+'%','middle',11);});
+ }else if(kind==='waterfall'){
+ const changes=[53,29,-17,22,-13,74];let sum=0;grid();changes.forEach((n,i)=>{let from=i===5?0:sum,to=i===5?n:sum+n;if(i!==5)sum=to;const xx=53+i*65;s+=rect(xx,162-Math.max(from,to)*1.35,36,Math.abs(to-from)*1.35,n<0?C[2]:i===5?C[1]:C[0],3);if(i<4)s+=ln(xx+36,162-to*1.35,xx+65,162-to*1.35);if(labels)s+=tx(xx+18,155-Math.max(from,to)*1.35,String(n),'middle',10);});
+ }else if(kind==='scatter'){
+ grid();for(let i=0;i<20;i++){const a=44+i*20,b=155-((i*19+Math.floor(i/3)*11)%130);s+=circ(a,b,4+i%4,C[i%3],.8);}
+ }else if(kind==='treemap'){
+ [[8,10,205,180,0],[218,10,140,103,1],[362,10,110,103,2],[218,117,254,73,3]].forEach(([x,y,w,h,i])=>{s+=rect(x,y,w,h,C[i],5);if(labels)s+=tx(x+12,y+21,['A','B','C','D'][i],'start',12);});
+ }else if(['heat','matrix','table'].includes(kind)){
+ const cols=kind==='table'?3:5,rr=kind==='heat'?5:4;
+ for(let i=0;i<rr;i++)for(let j=0;j<cols;j++){let xx=15+j*(450/cols),yy=35+i*31;s+=rect(xx,yy,450/cols-4,27,kind==='heat'?C[(i+j)%4]:'#899da01d',3);if(kind!=='heat'&&labels)s+=tx(xx+8,yy+18,j===0?'Category '+(i+1):String((i+2)*(j+3)*14),'start',10);}
+ for(let j=0;j<cols;j++)s+=tx(24+j*(450/cols),25,j===0?'Category':'Field '+j,'start',10,.7);
+ }else if(kind==='map'||kind==='filledmap'){
+ // Abstract illustrative regions; never present as actual map geography.
+ [[64,116,38,44,62,25,108,30,145,70,121,129],[158,64,212,20,281,44,280,84,241,105,189,92],[293,50,359,30,436,70,417,119,368,131,323,101],[200,114,253,111,300,153,276,184,217,169]].forEach((a,i)=>{s+='<polygon points="'+a.join(' ')+'" fill="'+(kind==='filledmap'?C[i]:'#8aa4a33a')+'" stroke="currentColor" stroke-opacity=".35"/>';});
+ if(kind==='map')[[104,75,13],[240,66,19],[368,85,10],[250,146,15]].forEach(([x,y,r],i)=>s+=circ(x,y,r,C[i],.8));
+ s+=tx(240,197,'SCHEMATIC ONLY · NATIVE MAP','middle',9,.7);
+ }
+ // Optional accent overlays mirror real sample geometry without hiding the marks.
+ if(!mini&&['draw','spark'].includes(state.effect)&&['line','area','stackarea','pctarea','ribbon','combo','combostack'].includes(kind)){
+   const path=s.match(/<polyline[^>]+>/)?.[0];if(path)s+=path.replace('<polyline ', '<polyline class="series-trace" ').replace(/stroke="[^"]+"/,'stroke="var(--c2)"');
+ }
+ if(!mini&&state.effect==='grow'&&['bar','column','stackbar','stackcol','pctbar','pctcol','combo','combostack'].includes(kind)){
+   const marks=s.match(/<rect[^>]+fill="var\(--c1\)"[^>]+\/>/g)||[];
+   s+=marks.map(v=>v.replace('class=""','class="bar-glint '+(kind.includes('bar')?'horizontal':'vertical')+'"').replace('fill="var(--c1)"','fill="var(--c2)"')).join('');
+ }
+ if(!mini&&state.effect==='segments'&&['pie','donut','ring'].includes(kind)){
+   const segment=s.match(/<(?:circle|path)[^>]+(?:stroke|fill)="var\(--c1\)"[^>]*\/>/g)||[];
+   s+=segment.map(v=>v.replace(/<(circle|path)/,'<$1 class="segment-glint"').replace(/(stroke|fill)="var\(--c1\)"/,'$1="var(--c2)"')).join('');
+ }
+ return svg(s);
+}
+function miniature(kind){return chartSvg(kind,true);}
+function renderCharts(){
+ const q=get('chartSearch').toLowerCase();$('charts').innerHTML=charts.filter(c=>(c[1]+' '+c[2]).toLowerCase().includes(q)).map(c=>'<button type="button" class="chart-card" data-chart="'+c[0]+'" aria-pressed="'+(c[0]===state.chart)+'">'+miniature(c[0])+esc(c[1])+'<small>'+c[2]+'</small></button>').join('');
+ if(!$('charts').children.length)$('charts').textContent='ما في رسم مطابق للبحث.';
+}
+function renderPalettes(){
+ $('palettes').innerHTML=palettes.map((p,i)=>'<button type="button" class="palette" data-palette="'+i+'" aria-pressed="'+(state.palette===i)+'"><span class="swatches">'+p.slice(1).map(c=>'<i style="background:'+c+'"></i>').join('')+'</span><strong>'+p[0]+'</strong></button>').join('');
+}
+function renderMotions(){
+ const types=['All',...new Set(effects.map(e=>e[2]))];
+ $('motionFilters').innerHTML=types.map(t=>'<button type="button" class="filter" data-filter="'+t+'" aria-pressed="'+(state.filter===t)+'">'+t+'</button>').join('');
+ $('motions').innerHTML=effects.filter(e=>state.filter==='All'||e[2]===state.filter).map(e=>'<button type="button" class="motion" data-effect="'+e[0]+'" aria-pressed="'+(e[0]===state.effect)+'" title="'+esc(e[3])+'"><span class="motion-preview fx-'+e[0]+'"><svg viewBox="0 0 100 45" aria-hidden="true"><path d="M10 36 L28 24 L44 29 L61 12 L80 16 L90 6" fill="none" stroke="var(--c1)" stroke-width="2.5" stroke-linecap="round"/><path class="accent-motion" d="M10 36 L28 24 L44 29 L61 12 L80 16 L90 6" fill="none" stroke="var(--c2)" stroke-width="2.5" stroke-linecap="round"/></svg><i class="decor"></i></span>'+e[1]+'</button>').join('');
+}
+function renderFields(){
+ for(const key of Object.keys(fieldMeta)){const el=$('extra-'+key);if(el)state.extra[key]=el.value;}
+ $('dynamicFields').innerHTML=selectedFields().map(k=>'<div class="field"><label for="extra-'+k+'">'+fieldMeta[k][0]+' <em>*</em></label><input id="extra-'+k+'" data-extra="'+k+'" required dir="ltr" autocomplete="off" value="'+esc(state.extra[k]||'')+'" placeholder="'+esc(fieldMeta[k][1])+'"></div>').join('');
+ const native=state.chart==='map'||state.chart==='filledmap';if(native)$('dynamicFields').insertAdjacentHTML('beforeend','<p class="hint">تحتاج الخرائط الى Native Power BI visual. البرومبت يطلب إعداد الخريطة الأصلية وطبقة HTML منفصلة لايهام رسم جغرافي.</p>'.replace('لايهام رسم جغرافي','بدون اختلاق رسم جغرافي'));
+}
+function step(n){
+ state.step=Math.max(0,Math.min(2,n));document.querySelectorAll('[data-step]').forEach(b=>b.setAttribute('aria-selected',String(+b.dataset.step===state.step)));for(let i=0;i<3;i++)$('step'+i).hidden=i!==state.step;$('prev').disabled=state.step===0;$('next').textContent=state.step===2?'البرومبت ↓':'التالي ←';
+}
+function required(){
+ const list=[['chart',!!state.chart,'نوع الرسم'],['table',!!get('tableName'),'اسم الجدول'],['kind',!!get('metricKind'),'نوع القيمة'],['metric',!!get('metric'),'اسم القيمة'],...selectedFields().map(k=>[k,!!get('extra-'+k),fieldMeta[k][0]]),['title',!!get('title'),'العنوان'],['width',$('width').validity.valid&&!!get('width'),'عرض صحيح'],['height',$('height').validity.valid&&!!get('height'),'ارتفاع صحيح'],['format',!!get('format'),'تنسيق الرقم'],['top',$('topN').validity.valid&&!!get('topN'),'عدد الفئات'],['sort',!!get('sort'),'الترتيب'],['palette',state.palette!==null,'لوحة الالوان'],['effect',!!state.effect,'الحركة']];
+ if(get('metricKind')==='field')list.push(['aggregation',!!get('aggregation'),'طريقة التجميع']);
+ return list;
+}
+function spec(){
+ const c=currentChart(),p=currentPalette(),e=currentEffect(),geo=['map','filledmap'].includes(c[0]),measure=get('metricKind')==='measure',format=get('format');
+ const lines=[
+ 'ROLE: Senior Power BI developer, DAX specialist and premium visual designer.',
+ 'Create a production-ready '+c[1]+' for my Power BI report. Output a complete paste-ready solution, not a mockup.',
+ '',
+ '1. REAL MODEL (exact identifiers supplied by me)',
+ 'Main table: '+get('tableName'),
+ (measure?'Existing DAX measure (reuse as-is; do not aggregate again): ':'Numeric column (qualify against actual model table): ')+get('metric'),
+ ...(!measure?['Aggregation requested: '+get('aggregation')]:[]),
+ ...selectedFields().map(k=>fieldMeta[k][0]+': '+get('extra-'+k)),
+ 'Never invent a table, measure, relationship or field. If a secondary/target identifier is ambiguous (measure vs column), ask me first. Use the exact table/column names and DAX escaping. Respect report/page/visual and slicer filter context.',
+ 'Chart title: '+get('title')+'; number format: '+format+'; sort: '+get('sort')+'; max rendered categories: '+get('topN')+'.',
+ 'Use actual data only. Preserve blanks, zeros, negative values, totals and business grain. Sort deterministically (including ties) and do not treat formatted text as numbers.',
+ '',
+ '2. VISUAL DESIGN',
+ 'Canvas: '+get('width')+' x '+get('height')+' px. Make responsive to the actual container; do not use 100vh inside Power BI.',
+ 'Palette: '+p[0]+'; background '+p[1]+'; text '+p[2]+'; primary series '+p[3]+'; secondary '+p[4]+'; tertiary '+p[5]+'; muted '+p[6]+'.',
+ 'Font: '+get('font')+'; corner radius: '+get('radius')+' px.',
+ 'Data labels: '+($('labels').checked?'show where legible':'hide unless indispensable')+'; axes/grid: '+($('axes').checked?'show when applicable':'minimal')+'; legend: '+($('legend').checked?'show when applicable':'hide')+'.',
+ 'Use polished spacing, contrast, concise numerical labels, and no clipped rows or unwanted scrollbars. If capacity is insufficient, explicitly recommend a smaller Top N or larger visual rather than silently omitting data.',
+ '',
+ '3. MOTION',
+ 'Selected effect: '+e[1]+' — '+e[3],
+ 'Duration: '+get('duration')+' seconds; intensity: '+get('intensity')+'; behavior: '+get('mode')+'.',
+ 'STATIC FIRST: accurate data-bearing shapes must always be fully visible at final sizes even if CSS animations are unsupported, disabled, interrupted or restarted. Animate only a nonessential decorative layer; no zero-scale, zero-height, zero-width, opacity:0 or clipping as a fallback on real bars, dots, labels or series. Scope CSS, honor prefers-reduced-motion, no intrusive flashing. No JavaScript, external libraries, or network assets in the HTML Content measure.',
+ 'Browser preview is illustrative. If this effect cannot be supported within the chosen HTML Content edition, disclose the limitation and use a static or CSS/SVG alternative; do not promise native cross-filtering, drillthrough, or tooltips.',
+ '',
+ '4. OUTPUT AND ACCEPTANCE',
+ ...(geo?['Use the supported native Power BI map visual with actual geography fields and explain the binding steps. No invented map geometry. Offer a separate HTML accent/header only if compatible.']:['Return two complete DAX measures (a static baseline and animated premium variant) generating self-contained HTML/CSS/SVG for the HTML Content visual. Provide all VAR/RETURN code and exact setup steps. Both variants must return identical numbers.']),
+ 'For bars: geometry from numeric values, maximum 100% for nonnegative relative scaling, second-largest 90% means 90%; zero and negatives use a correct baseline. For stacked percentage charts normalize each group, for pies normalize by total, for time series respect chronology. Handle denominator zero and BLANK safely. Verify all chart-specific semantics.',
+ 'Test against a native table/card under the same filters. Verify largest, second, smallest, blank, zero, negative, ties, Top N, responsive sizes, and motion-off rendering. No fake values. Explain true support limits and how to customize the palette and animation. Ask essential questions before generating if any model identifier or grain remains unclear.'
+ ];
+ return lines.join('\n');
+}
+function update(){
+ const p=currentPalette()||palettes[0],c=currentChart()||charts[1],e=currentEffect()||effects[0],visual=$('visual');
+ $('aggregationBox').hidden=get('metricKind')!=='field';$('aggregation').required=get('metricKind')==='field';
+ $('chosenChart').textContent=currentChart()?.[1]||'اختر Chart';$('chosenChartIcon').textContent=currentChart()?'▥':'＋';
+ $('previewType').textContent=c[1].toUpperCase();$('sizeLabel').textContent=get('width')+' × '+get('height');$('visualTitle').textContent=get('title')||'Monthly Performance';$('visualFields').textContent=(get('tableName')||'FACT TABLE')+' / '+(get('metric')||'METRIC')+(selectedFields().length?' / '+selectedFields().map(k=>get('extra-'+k)).filter(Boolean).join(' · '):'');$('visualLegend').hidden=!$('legend').checked;
+ paletteVar.forEach((k,i)=>visual.style.setProperty(k,p[i+1]));
+ visual.style.setProperty('--chart-font',get('font')+',sans-serif');visual.style.setProperty('--r',get('radius')+'px');visual.style.setProperty('--speed',get('duration')+'s');visual.style.setProperty('--loops',get('mode')==='once'?'1':'infinite');visual.style.setProperty('--power',{subtle:.36,balanced:.65,bold:1}[get('intensity')]);
+ visual.className='visual fx-'+e[0]+(state.paused?' paused':'')+(get('mode')==='hover'?' hovermode':'');
+ $('plot').innerHTML=chartSvg(c[0]);$('effectName').textContent=currentEffect()?.[1]||'اختر حركة من المكتبة';$('radiusValue').textContent=get('radius')+' px';$('durationValue').textContent=get('duration')+'s';
+ fit();
+ const checks=required(),missing=checks.filter(x=>!x[1]),pct=Math.round(100*(checks.length-missing.length)/checks.length);
+ $('progress').textContent=pct+'%';$('ready').textContent=missing.length?'غير مكتمل':'جاهز';$('missing').textContent=missing.length?'المتبقي: '+missing.map(x=>x[2]).join('، '):'المواصفات مكتملة - البرومبت جاهز للنسخ.';$('missing').classList.toggle('ok',!missing.length);$('prompt').value=missing.length?'':spec();
+ $('copy').disabled=$('download').disabled=!!missing.length;$('chat').classList.toggle('disabled',!!missing.length);$('chat').setAttribute('aria-disabled',String(!!missing.length));
+}
+function fit(){let shell=$('canvasShell'),v=$('visual'),r=Math.max(.15,Math.min(20,(Number(get('width'))||800)/(Number(get('height'))||400))),cs=getComputedStyle(shell),w=shell.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),h=shell.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);if(w<=0||h<=0)return;v.style.width=Math.min(w,h*r)+'px';v.style.height=Math.min(h,w/r)+'px';}
+let timer;function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(timer);timer=setTimeout(()=>$('toast').classList.remove('show'),2200);}
+function restart(){const v=$('visual');v.classList.remove('fx-'+(state.effect||'still'));void v.offsetWidth;v.classList.add('fx-'+(state.effect||'still'));}
+$('chartCount').textContent=charts.length;$('paletteCount').textContent=palettes.length;$('motionCount').textContent=effects.length;
+$('chartPicker').onclick=()=>{renderCharts();$('chartDialog').showModal();$('chartSearch').focus();};
+$('chartSearch').oninput=renderCharts;$('closeChart').onclick=()=>$('chartDialog').close();$('chartDialog').addEventListener('click',ev=>{if(ev.target===$('chartDialog'))$('chartDialog').close();});
+$('charts').onclick=ev=>{const b=ev.target.closest('[data-chart]');if(!b)return;state.chart=b.dataset.chart;renderFields();$('chartDialog').close();update();};
+$('palettes').onclick=ev=>{const b=ev.target.closest('[data-palette]');if(!b)return;state.palette=+b.dataset.palette;renderPalettes();update();};
+$('motions').onclick=ev=>{const b=ev.target.closest('[data-effect]');if(!b)return;state.effect=b.dataset.effect;state.paused=false;$('pause').setAttribute('aria-pressed','false');$('pause').textContent='Ⅱ';renderMotions();update();restart();};
+$('motionFilters').onclick=ev=>{const b=ev.target.closest('[data-filter]');if(b){state.filter=b.dataset.filter;renderMotions();}};
+form.addEventListener('input',update);form.addEventListener('change',update);form.onsubmit=e=>e.preventDefault();
+document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>step(+b.dataset.step));
+$('prev').onclick=()=>step(state.step-1);$('next').onclick=()=>{if(state.step<2)step(state.step+1);else $('result').scrollIntoView({behavior:'smooth',block:'nearest'});};
+$('pause').onclick=()=>{state.paused=!state.paused;$('pause').setAttribute('aria-pressed',String(state.paused));$('pause').textContent=state.paused?'▶':'Ⅱ';$('visual').classList.toggle('paused',state.paused);};
+$('replay').onclick=()=>{state.paused=false;$('pause').setAttribute('aria-pressed','false');$('pause').textContent='Ⅱ';update();restart();};
+$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('canvasShell').requestFullscreen();}catch{$('canvasShell').classList.toggle('expanded');fit();}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('canvasShell').classList.contains('expanded')){$('canvasShell').classList.remove('expanded');fit();}});
+$('copy').onclick=async()=>{if(required().some(x=>!x[1]))return;try{await navigator.clipboard.writeText($('prompt').value);toast('تم نسخ البرومبت');}catch{$('prompt').focus();$('prompt').select();toast('حددنا النص، انسخه يدويا');}};
+$('download').onclick=()=>{if(required().some(x=>!x[1]))return;const u=URL.createObjectURL(new Blob([$('prompt').value],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='PowerBI_Motion_Prompt.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
+$('chat').onclick=e=>{if(required().some(x=>!x[1]))e.preventDefault();};
+$('reset').onclick=()=>{form.reset();Object.assign(state,{chart:null,palette:null,effect:null,step:0,filter:'All',paused:false,extra:{}});$('dynamicFields').innerHTML='';$('pause').textContent='Ⅱ';$('pause').setAttribute('aria-pressed','false');renderFields();renderPalettes();renderMotions();step(0);update();};
+new ResizeObserver(fit).observe($('canvasShell'));$('canvasShell').addEventListener('fullscreenchange',fit);
+renderPalettes();renderMotions();step(0);update();
+})();

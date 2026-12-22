@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101316"><title>Power BI Motion Studio | Design Studio</title><link rel="icon" href="../mark.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Inter:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="powerbi-motion.css?v=1"><script defer src="powerbi-motion.js?v=1"></script></head>
+<body>
+<header class="top"><a class="brand" href="../"><img src="../mark.svg" width="32" height="32" alt=""><span dir="ltr">DESIGN <b>STUDIO</b><small>MOTION LAB / 02</small></span></a><div class="top-right"><a class="subtle" href="../">معرض التجارب</a><button id="reset" class="subtle" type="button" title="اعادة ضبط">↻ <span>جديد</span></button></div></header>
+<main class="wrap">
+<section class="hero"><div><div class="eyebrow"><i></i> POWER BI / VISUAL DESIGN</div><h1>اعط بياناتك <span>حياة.</span></h1><p>اختار الرسم والحقول والهوية والحركة، وشوف النتيجة فوراً. البرومبت جاهز لما تكتمل المواصفات.</p></div><div class="stats" dir="ltr"><span><b id="chartCount">–</b> VISUALS</span><span><b id="paletteCount">–</b> PALETTES</span><span><b id="motionCount">–</b> EFFECTS</span></div></section>
+<div class="workspace">
+<form id="brief" class="panel controls" novalidate>
+<div class="panel-head"><div><small class="micro">01 / CONFIGURE</small><h2>صمم الـ Visual</h2></div><span class="pill" id="progress">0%</span></div>
+<nav class="steps" aria-label="خطوات التصميم"><button type="button" data-step="0" aria-selected="true"><b>01</b> الرسم والبيانات</button><button type="button" data-step="1" aria-selected="false"><b>02</b> الالوان</button><button type="button" data-step="2" aria-selected="false"><b>03</b> الحركة</button></nav>
+<section class="step" id="step0">
+<div class="section-label"><h3>نوع الرسم <em>*</em></h3><span>اختر من مكتبة Power BI</span></div>
+<button id="chartPicker" class="picker" type="button"><span class="picker-icon" id="chosenChartIcon">▥</span><span id="chosenChart">اختر Chart</span><span class="end">⌄</span></button>
+<div class="field"><label for="tableName">اسم الجدول <em>*</em></label><input id="tableName" required placeholder="مثلاً: FactSales" dir="ltr" autocomplete="off"></div>
+<div class="field"><label for="metricKind">نوع القيمة <em>*</em></label><select id="metricKind" required><option value="">اختر Measure او Field</option><option value="measure">Existing measure (DAX)</option><option value="field">Numeric field / column</option></select></div>
+<div class="field"><label for="metric">اسم الـ Measure او Field <em>*</em></label><input id="metric" dir="ltr" required placeholder="مثلاً: Net Sales" autocomplete="off"></div>
+<div class="field" id="aggregationBox" hidden><label for="aggregation">طريقة التجميع <em>*</em></label><select id="aggregation"><option value="">اختر</option><option>SUM</option><option>AVERAGE</option><option>COUNT</option><option>DISTINCTCOUNT</option><option>MIN</option><option>MAX</option></select></div>
+<div id="dynamicFields"></div>
+<div class="field"><label for="title">عنوان الرسم <em>*</em></label><input id="title" required placeholder="مثلاً: Monthly Sales Performance"></div>
+<div class="two"><div class="field"><label for="width">Width (px) <em>*</em></label><input id="width" type="number" min="180" max="3840" value="800" required></div><div class="field"><label for="height">Height (px) <em>*</em></label><input id="height" type="number" min="100" max="2160" value="400" required></div></div>
+<div class="two"><div class="field"><label for="format">تنسيق الرقم <em>*</em></label><select id="format" required><option value="">اختر</option><option>Whole numbers · #,##0</option><option>Decimal · #,##0.00</option><option>Percentage · 0.0%</option><option>JOD · #,##0.00</option><option>USD · #,##0.00</option><option>Compact K / M</option></select></div><div class="field"><label for="topN">الحد الاعلى للفئات <em>*</em></label><input id="topN" type="number" min="1" max="60" value="8" required></div></div>
+<div class="field"><label for="sort">الترتيب <em>*</em></label><select id="sort" required><option value="">اختر</option><option>Value descending</option><option>Value ascending</option><option>Category ascending</option><option>Chronological / model sort</option></select></div>
+</section>
+<section class="step" id="step1" hidden>
+<div class="section-label"><h3>Preset palettes <em>*</em></h3><span>كل لون له دور محدد داخل الرسم</span></div><div id="palettes" class="palette-grid"></div>
+<div class="section-label"><h3>تفاصيل التصميم</h3><span>تطبّق مباشرة على المعاينة</span></div>
+<div class="two"><div class="field"><label for="radius">Corner radius <em>*</em></label><input id="radius" type="range" min="0" max="32" value="16"><small id="radiusValue" class="range-label">16 px</small></div><div class="field"><label for="font">الخط <em>*</em></label><select id="font" required><option>Segoe UI</option><option>Inter</option><option>Arial</option><option>Almarai</option><option>Cairo</option></select></div></div>
+<div class="switches"><label><input type="checkbox" id="labels" checked> Data labels</label><label><input type="checkbox" id="axes" checked> Axes / grid</label><label><input type="checkbox" id="legend" checked> Legend</label></div>
+</section>
+<section class="step" id="step2" hidden>
+<div class="section-label"><h3>Motion library <em>*</em></h3><span>اختار حركة واحدة وعاينها بالحجم الكامل</span></div>
+<div class="filters" id="motionFilters"></div><div class="motion-grid" id="motions"></div>
+<div class="two"><div class="field"><label for="duration">المدة <em>*</em></label><input type="range" id="duration" min=".5" max="10" step=".5" value="3"><small id="durationValue" class="range-label">3s</small></div><div class="field"><label for="mode">سلوك الحركة <em>*</em></label><select id="mode" required><option value="once">مرة واحدة</option><option value="loop">تكرار مستمر</option><option value="hover">عند مرور المؤشر</option></select></div></div>
+<div class="field"><label for="intensity">قوة المؤثر <em>*</em></label><select id="intensity" required><option value="subtle">Subtle</option><option value="balanced" selected>Balanced</option><option value="bold">Bold</option></select></div>
+<p class="hint">الحركة للطبقة الجمالية فقط. لا تختفي القيم اذا توقفت الحركة. معاينة المتصفح ليست ضمانا لدعم كل مؤثر داخل HTML Content.</p>
+</section>
+<div class="controls-foot"><button type="button" id="prev" class="secondary" disabled>السابق</button><button type="button" id="next" class="primary">التالي ←</button></div>
+</form>
+<aside class="right">
+<section class="panel preview-panel">
+<div class="panel-head"><div><small class="micro">02 / LIVE CANVAS</small><h2>معاينة حية <span class="live-dot"></span></h2></div><div class="preview-actions"><button type="button" id="replay" class="secondary" title="اعادة الحركة">↻</button><button type="button" id="pause" class="secondary" aria-pressed="false" title="ايقاف الحركة">Ⅱ</button><button type="button" id="fullscreen" class="secondary" title="ملء الشاشة">⛶</button></div></div>
+<div class="canvas-meta" dir="ltr"><span id="previewType">COLUMN CHART</span><span id="sizeLabel">800 × 400</span><span class="sample">SAMPLE DATA</span></div>
+<div class="canvas-shell" id="canvasShell"><div id="visual" class="visual" dir="ltr"><div class="visual-head"><div><small id="visualFields">FACT TABLE / METRIC</small><h3 id="visualTitle">Monthly Performance</h3></div><span id="visualLegend" class="mini-legend"><i></i><span>Actual</span></span></div><div class="plot" id="plot"></div><div class="decor" aria-hidden="true"></div></div></div>
+<div class="preview-foot"><span id="effectName">اختر حركة من المكتبة</span><span>بيانات توضيحية فقط</span></div>
+</section>
+<section class="panel result" id="result"><div class="panel-head"><div><small class="micro">03 / AI PROMPT</small><h2>البرومبت الجاهز</h2></div><span id="ready" class="pill">غير مكتمل</span></div><div id="missing" class="missing" role="status">اكمل الاختيارات الاجبارية.</div><textarea dir="ltr" id="prompt" aria-label="البرومبت النهائي" readonly placeholder="سيظهر البرومبت هنا تلقائياً عند اكتمال الحقول."></textarea><div class="result-actions"><button type="button" id="copy" class="primary" disabled>نسخ البرومبت</button><button type="button" id="download" class="secondary" disabled>TXT ↓</button><a id="chat" class="secondary disabled" href="https://chatgpt.com/" target="_blank" rel="noopener" aria-disabled="true">فتح ChatGPT ↗</a></div><p class="hint">البرومبت يطلب كود DAX كاملا، وليس ارقاما تجريبية. لا يرسل اي بيانات تلقائيا.</p></section>
+</aside>
+</div>
+<footer>DESIGN STUDIO / BASEL GHANEM <span>POWER BI · HTML/SVG · MOTION</span></footer>
+</main>
+<dialog id="chartDialog"><div class="dialog-head"><div><small class="micro">VISUAL LIBRARY</small><h2>اختار نوع الرسم</h2></div><button class="secondary" id="closeChart" type="button" aria-label="اغلاق">×</button></div><input id="chartSearch" placeholder="ابحث عن الرسم..." aria-label="بحث عن الرسم" dir="auto"><div id="charts" class="chart-grid"></div></dialog>
+<div id="toast" class="toast" role="status"></div>
+</body></html>

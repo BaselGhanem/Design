@@ -3,7 +3,7 @@
   const pager = document.getElementById('gallery-pages');
   if (cards.length > 1) {
     pager.hidden = false;
-    let position = 0;
+    let position = cards.length - 1;
     const prev = document.getElementById('card-prev');
     const next = document.getElementById('card-next');
     const count = document.getElementById('card-count');
