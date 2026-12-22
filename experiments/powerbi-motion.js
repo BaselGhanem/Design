@@ -169,7 +169,7 @@ const numberMarkup=(x,y,base,size,maxWidth)=>{
  const sz=Math.min(size,maxWidth/(Math.max(1,final.length)*.61));
  return tx(x,y,final,'start',sz).replace('<text ','<text data-numeric="'+n+'" data-number-format="'+esc(format)+'" ');
 };
-const numericMiniSvg=()=>'<svg viewBox="0 0 250 95" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Numeric animation preview">'+numberMarkup(15,67,842500,50,220)+'</svg>';
+const numericMiniSvg=()=>'<svg viewBox="0 0 250 95" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Numeric animation preview" direction="ltr">'+numberMarkup(15,67,842500,50,220)+'</svg>';
 const vals=[78,54,91,66,43,83], cats=['Jan','Feb','Mar','Apr','May','Jun'], series=[31,47,22,39,51,27];
 function chartSvg(kind,mini=false) {
  const labels=mini==='labels'?true:mini?false:$('labels').checked,axes=mini?false:$('axes').checked;
