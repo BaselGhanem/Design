@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101316"><title>Power BI Motion Studio | Design Studio</title><link rel="icon" href="../mark.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Inter:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="powerbi-motion.css?v=1"><script defer src="powerbi-motion.js?v=1"></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101316"><title>Power BI Motion Studio | Design Studio</title><link rel="icon" href="../mark.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Inter:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="powerbi-motion.css?v=2"><script defer src="powerbi-motion.js?v=2"></script></head>
 <body>
 <header class="top"><a class="brand" href="../"><img src="../mark.svg" width="32" height="32" alt=""><span dir="ltr">DESIGN <b>STUDIO</b><small>MOTION LAB / 02</small></span></a><div class="top-right"><a class="subtle" href="../">معرض التجارب</a><button id="reset" class="subtle" type="button" title="اعادة ضبط">↻ <span>جديد</span></button></div></header>
 <main class="wrap">
@@ -29,11 +29,18 @@
 <div class="switches"><label><input type="checkbox" id="labels" checked> Data labels</label><label><input type="checkbox" id="axes" checked> Axes / grid</label><label><input type="checkbox" id="legend" checked> Legend</label></div>
 </section>
 <section class="step" id="step2" hidden>
-<div class="section-label"><h3>Motion library <em>*</em></h3><span>اختار حركة واحدة وعاينها بالحجم الكامل</span></div>
+<div class="section-label"><h3>Motion layers <em>*</em></h3><span>ثلاث طبقات مستقلة</span></div>
+<div id="motionLayers" class="layer-tabs" role="group" aria-label="طبقات الحركة">
+<button type="button" data-layer="visual" aria-pressed="true"><b>ارسمها</b><span>Visual elements</span><small data-layer-name="visual">اختر حركة</small></button>
+<button type="button" data-layer="labels" aria-pressed="false"><b>اظهرها</b><span>Data labels</span><small data-layer-name="labels">Static</small></button>
+<button type="button" data-layer="background" aria-pressed="false"><b>خلفيتها</b><span>Background</span><small data-layer-name="background">Static</small></button>
+</div>
+<div id="layerNote" class="layer-note" aria-live="polite">حركات مخصصة لعناصر الرسم المختار.</div>
+
 <div class="filters" id="motionFilters"></div><div class="motion-grid" id="motions"></div>
 <div class="two"><div class="field"><label for="duration">المدة <em>*</em></label><input type="range" id="duration" min=".5" max="10" step=".5" value="3"><small id="durationValue" class="range-label">3s</small></div><div class="field"><label for="mode">سلوك الحركة <em>*</em></label><select id="mode" required><option value="once">مرة واحدة</option><option value="loop">تكرار مستمر</option><option value="hover">عند مرور المؤشر</option></select></div></div>
-<div class="field"><label for="intensity">قوة المؤثر <em>*</em></label><select id="intensity" required><option value="subtle">Subtle</option><option value="balanced" selected>Balanced</option><option value="bold">Bold</option></select></div>
-<p class="hint">الحركة للطبقة الجمالية فقط. لا تختفي القيم اذا توقفت الحركة. معاينة المتصفح ليست ضمانا لدعم كل مؤثر داخل HTML Content.</p>
+<p id="modeHint" class="hint" role="status"></p><div class="field"><label for="intensity">قوة المؤثر <em>*</em></label><select id="intensity" required><option value="subtle">Subtle</option><option value="balanced" selected>Balanced</option><option value="bold">Bold</option></select></div>
+<p class="hint">كل طبقة لها حركة وسرعة وقوة مستقلة. حركات ظهور الرسم والتسميات تنتهي بالقيم الصحيحة؛ اذا لم تدعم الاضافة الحركة، يظل الرسم الثابت ظاهرا. المعاينة ليست ضمانا لدعم HTML Content.</p>
 </section>
 <div class="controls-foot"><button type="button" id="prev" class="secondary" disabled>السابق</button><button type="button" id="next" class="primary">التالي ←</button></div>
 </form>

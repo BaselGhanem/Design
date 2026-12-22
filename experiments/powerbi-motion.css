@@ -78,3 +78,78 @@
 @media(prefers-reduced-motion:reduce){.visual .series-trace,.visual .bar-glint,.visual .segment-glint{display:none!important}}
 .plot{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);min-width:0;overflow:hidden}.plot svg{min-width:0;min-height:0;max-width:100%}
 @media(max-width:760px){.visual{padding:8px}.visual-head{margin-bottom:3px}.field input,.field select,.picker,.palette,.motion{scroll-margin-top:340px}}
+/* v2 three independent motion targets. Actual data marks and text are separate groups. */
+.layer-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.layer-tabs button{min-width:0;border:1px solid var(--line);border-radius:11px;padding:9px 6px;background:#12191c;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:77px;text-align:center}
+.layer-tabs button b{font-size:14px;color:var(--ink)}.layer-tabs button span{font:10px Inter,sans-serif;color:#b5c5c3}.layer-tabs button small{font:10px/1.25 Inter,Almarai,sans-serif;color:var(--lime);max-width:100%;overflow-wrap:anywhere}
+.layer-tabs button[aria-pressed=true]{border-color:var(--lime);background:#26332c;box-shadow:inset 0 0 20px #ddf8950c}.layer-note{color:#c6d1cb;font-size:11px;padding:7px 0 10px;min-height:35px}.motion-grid{max-height:320px}.motion-preview.layer-mini{height:67px;color:var(--fg);background:var(--chart-bg);--vis-speed:2s;--lab-speed:2s;--vis-loops:infinite;--lab-loops:infinite;--vis-power:.7;--lab-power:.7}
+.layer-mini svg text{fill:currentColor}.layer-mini .decor{z-index:1}.preview-foot{align-items:start}.preview-foot span:first-child{max-width:80%;font:11px/1.55 Inter,Almarai,sans-serif;direction:ltr}.preview-foot span:last-child{flex-shrink:0}
+.visual .data-mark,.layer-mini .data-mark,.visual .data-label,.layer-mini .data-label{transform-box:fill-box;transform-origin:center;animation-timing-function:cubic-bezier(.2,.8,.2,1);animation-fill-mode:none}
+.visual .data-mark,.layer-mini .data-mark{animation-duration:var(--vis-speed,3s);animation-iteration-count:var(--vis-loops,1)}
+.visual .data-label,.layer-mini .data-label{animation-duration:var(--lab-speed,2s);animation-iteration-count:var(--lab-loops,1)}
+/* Real mark entrances. Individual scale / translate properties preserve SVG's existing arc rotation. */
+.vis-fade-in .data-mark{animation-name:vis-fade}
+.vis-stagger .data-mark,.vis-slice-reveal .slice-mark,.vis-tile-reveal .data-mark{animation-name:vis-fade;animation-duration:calc(var(--vis-speed)*.64);animation-delay:calc(var(--mark-i)*var(--vis-speed)*.36 / var(--mark-total))}
+.vis-zoom-in .data-mark{animation-name:vis-zoom}
+.vis-pop-in .data-mark,.vis-slice-pop .slice-mark,.vis-dot-pop .data-mark{animation-name:vis-pop;animation-duration:calc(var(--vis-speed)*.72);animation-delay:calc(var(--mark-i)*var(--vis-speed)*.28 / var(--mark-total))}
+.vis-rise-in .data-mark,.vis-card-enter .data-mark{animation-name:vis-rise}
+.vis-blur-in .data-mark{animation-name:vis-focus}
+.vis-glow-mark .data-mark{animation-name:vis-glow;animation-timing-function:ease-in-out}
+.vis-mark-pulse .data-mark{animation-name:vis-pulse;animation-timing-function:ease-in-out}
+.vis-color-wave .data-mark,.vis-slice-focus .slice-mark{animation-name:vis-bright;animation-duration:calc(var(--vis-speed)*.7);animation-delay:calc(var(--mark-i)*var(--vis-speed)*.3 / var(--mark-total))}
+.vis-bar-grow .rect-mark,.vis-bar-wipe .rect-mark{transform-origin:bottom;animation-name:vis-bar-y}
+.horizontal-bars.vis-bar-grow .rect-mark,.horizontal-bars.vis-bar-wipe .rect-mark{transform-origin:left;animation-name:vis-bar-x}
+.vis-bar-wipe .rect-mark{animation-duration:calc(var(--vis-speed)*.65);animation-delay:calc(var(--mark-i)*var(--vis-speed)*.35 / var(--mark-total))}
+.vis-bar-grow .data-mark:not(.rect-mark),.vis-bar-wipe .data-mark:not(.rect-mark){animation-name:vis-fade}
+.vis-line-draw .line-mark{animation-name:vis-trace;animation-timing-function:linear}
+.vis-line-draw .data-mark:not(.line-mark){animation-name:vis-fade}
+.vis-area-wipe .data-mark{animation-name:vis-area;animation-timing-function:ease-out}
+.vis-arc-draw .arc-mark{animation-name:vis-arc;animation-timing-function:ease-out}
+.vis-arc-draw .line-mark:not(.arc-mark){animation-name:vis-trace}
+.vis-slice-spread .slice-mark{animation-name:vis-spread}
+@keyframes vis-fade{from{opacity:0}to{opacity:1}}
+@keyframes vis-zoom{from{scale:.55;opacity:0}to{scale:1;opacity:1}}
+@keyframes vis-pop{0%{scale:.6;opacity:0}70%{scale:1.035;opacity:1}100%{scale:1;opacity:1}}
+@keyframes vis-rise{from{translate:0 calc(20px * var(--vis-power,.65));opacity:0}to{translate:0 0;opacity:1}}
+@keyframes vis-focus{from{filter:blur(calc(8px * var(--vis-power,.65)));opacity:.15}to{filter:none;opacity:1}}
+@keyframes vis-glow{0%,100%{filter:none}50%{filter:drop-shadow(0 0 calc(11px * var(--vis-power,.65)) var(--c1))}}
+@keyframes vis-pulse{0%,100%{opacity:1}50%{opacity:calc(1 - .25 * var(--vis-power,.65))}}
+@keyframes vis-bright{0%,100%{filter:none}50%{filter:brightness(calc(1 + .6 * var(--vis-power,.65)))}}
+@keyframes vis-bar-y{from{scale:1 0}to{scale:1 1}}
+@keyframes vis-bar-x{from{scale:0 1}to{scale:1 1}}
+@keyframes vis-trace{from{stroke-dasharray:0 var(--path-len,500)}to{stroke-dasharray:var(--path-len,500) var(--path-len,500)}}
+@keyframes vis-area{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes vis-arc{from{stroke-dasharray:0 var(--dash-gap,500)}to{stroke-dasharray:var(--dash-final,100) var(--dash-gap,500)}}
+@keyframes vis-spread{0%{translate:0 0}45%{translate:calc(var(--dx,0px) * var(--vis-power,.65)) calc(var(--dy,0px) * var(--vis-power,.65))}100%{translate:0 0}}
+/* Animate genuine SVG text; the text content is never replaced or artificially counted. */
+.lab-label-fade .data-label{animation-name:label-fade}
+.lab-label-stagger .data-label{animation-name:label-fade;animation-duration:calc(var(--lab-speed)*.65);animation-delay:calc(var(--label-i)*var(--lab-speed)*.35 / var(--label-total))}
+.lab-label-rise .data-label{animation-name:label-rise}
+.lab-label-slide .data-label{animation-name:label-slide}
+.lab-label-pop .data-label{animation-name:label-pop}
+.lab-label-flip .data-label{animation-name:label-flip}
+.lab-label-focus .data-label{animation-name:label-focus}
+.lab-label-type .data-label{animation-name:label-wipe}
+.lab-label-wave .data-label{animation-name:label-wave;animation-duration:calc(var(--lab-speed)*.68);animation-delay:calc(var(--label-i)*var(--lab-speed)*.32 / var(--label-total))}
+.lab-label-glow .data-label{animation-name:label-glow}
+.lab-label-bounce .data-label{animation-name:label-bounce}
+.lab-label-underline .data-label{animation-name:label-accent}
+@keyframes label-fade{from{opacity:0}to{opacity:1}}
+@keyframes label-rise{from{translate:0 calc(15px * var(--lab-power,.65));opacity:0}to{translate:0 0;opacity:1}}
+@keyframes label-slide{from{translate:calc(-20px * var(--lab-power,.65)) 0;opacity:0}to{translate:0 0;opacity:1}}
+@keyframes label-pop{0%{scale:.65;opacity:0}70%{scale:1.06;opacity:1}100%{scale:1}}
+@keyframes label-flip{from{scale:1 .12;opacity:0}to{scale:1 1;opacity:1}}
+@keyframes label-focus{from{filter:blur(calc(6px * var(--lab-power,.65)));opacity:.1}to{filter:none;opacity:1}}
+@keyframes label-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes label-wave{0%,100%{opacity:1;filter:none}50%{opacity:.9;filter:brightness(1.6)}}
+@keyframes label-glow{0%,100%{filter:none}50%{filter:drop-shadow(0 0 calc(7px * var(--lab-power,.65)) var(--c2))}}
+@keyframes label-bounce{0%{translate:0 12px;opacity:0}65%{translate:0 -3px;opacity:1}100%{translate:0 0}}
+@keyframes label-accent{0%,100%{filter:none}50%{filter:drop-shadow(0 2px 1px var(--c2))}}
+.visual.paused .data-mark,.visual.paused .data-label{animation-play-state:paused!important}
+.visual.paused .decor,.visual.paused .decor:before,.visual.paused .decor:after{animation-play-state:paused!important}
+.visual.hover-visual:not(:hover) .data-mark,.visual.hover-labels:not(:hover) .data-label,.visual.hover-background:not(:hover) .decor,.visual.hover-background:not(:hover) .decor:before,.visual.hover-background:not(:hover) .decor:after{animation:none!important}
+.motion:not(:hover):not([aria-pressed=true]) .data-mark,.motion:not(:hover):not([aria-pressed=true]) .data-label{animation:none!important}
+@media(prefers-reduced-motion:reduce){.data-mark,.data-label,.decor,.decor::before,.decor::after{animation:none!important}}
+/* During staggered entrances, delay should keep the not-yet-revealed mark hidden.
+   Base SVG stays intact and reduced-motion disables every keyframe. */
+.vis-stagger .data-mark,.vis-slice-reveal .slice-mark,.vis-tile-reveal .data-mark,.vis-pop-in .data-mark,.vis-slice-pop .slice-mark,.vis-dot-pop .data-mark,.vis-bar-wipe .rect-mark,.lab-label-stagger .data-label{animation-fill-mode:backwards}

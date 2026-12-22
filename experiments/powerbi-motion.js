@@ -61,9 +61,59 @@ const fieldMeta={
  target:['Target measure / field','مثلاً: [Sales Target]'],
  geo:['Location / geography field','مثلاً: DimCustomer[Country]']
 };
-const state={chart:null,palette:null,effect:null,step:0,filter:'All',paused:false,extra:{}};
+const bgEffects=effects.filter(e=>!['draw','grow','segments','spark'].includes(e[0]));
+const visualEffects=[
+ ['still','Static','Basic','No motion; exact data geometry always visible.'],
+ ['fade-in','Fade In','Entrance','Fade actual data marks in, in place, to the exact final geometry.'],
+ ['stagger','Sequential Reveal','Entrance','Reveal actual marks one by one, preserving final size, colors and order.'],
+ ['zoom-in','Scale In','Entrance','Scale actual marks toward their unchanged final geometry on first appearance.'],
+ ['pop-in','Soft Pop','Entrance','Ease actual marks into their exact final appearance with a restrained spring-like scale.'],
+ ['rise-in','Rise In','Entrance','Move actual marks gently up to their final positions, then stop.'],
+ ['blur-in','Focus Reveal','Entrance','Bring actual marks into focus, then remove blur completely.'],
+ ['glow-mark','Mark Glow','Accent','Apply a moving drop-shadow halo to actual data marks; do not change geometry.'],
+ ['mark-pulse','Mark Pulse','Accent','Gently pulse opacity of actual marks without hiding or changing sizes.'],
+ ['color-wave','Series Color Wave','Accent','Stagger a gentle brightness highlight across the actual marks without changing encoded colors.'],
+ ['bar-grow','Grow from Zero','Bars','Animate the actual bars from their true zero baseline to their computed data size, once; static fallback is the full-size correct bar.','bar column stackbar stackcol pctbar pctcol combo combostack waterfall lollipop'],
+ ['bar-wipe','Staggered Bar Growth','Bars','Grow actual bar marks in sequence from their zero baseline; never change their final values.','bar column stackbar stackcol pctbar pctcol combo combostack waterfall lollipop'],
+ ['line-draw','Draw the Line','Lines','Trace the actual plotted line from start to finish; use the full actual SVG path with final stroke visible.','line area stackarea pctarea ribbon combo combostack'],
+ ['area-wipe','Area Reveal','Lines','Reveal actual filled data area by an entrance clip from left to right, retaining full final area.','area stackarea pctarea ribbon'],
+ ['arc-draw','Arc Unroll','Slices','Animate actual donut or gauge arcs from zero stroke length to each correct final fraction. Preserve dash offsets and proportions.','donut ring gauge'],
+ ['slice-reveal','Slice by Slice','Slices','Reveal actual pie/donut slices one at a time at exact angles; do not rotate or alter slice proportions.','pie donut'],
+ ['slice-pop','Slice Pop','Slices','Each actual slice gently scales from its own center, then returns to exact geometry.','pie donut'],
+ ['slice-spread','Slice Spread','Slices','Translate real slices briefly outward from the pie center and return them exactly to their original positions.','pie donut'],
+ ['slice-focus','Slice Spotlight','Slices','Sequential emphasis of existing pie/donut slices with a gentle brightness sweep. All remain visible.','pie donut'],
+ ['dot-pop','Point Reveal','Points','Reveal the actual scatter dots in a staggered sequence at their correct positions and sizes.','scatter map'],
+ ['tile-reveal','Tile Reveal','Tiles','Reveal real treemap or table cells sequentially, keeping cell sizes unchanged.','treemap matrix heat table filledmap'],
+ ['card-enter','Value Card Reveal','Cards','Animate the actual card value into view, with no fabricated intermediate number.','card kpi multi']
+];
+const labelEffects=[
+ ['still','Static','Basic','Keep actual text and values visible immediately.'],
+ ['label-fade','Fade In','Entrance','Fade actual data labels from transparent to fully visible without modifying their values.'],
+ ['label-stagger','Sequential Labels','Entrance','Reveal each real label in sequence, with the final text unchanged.'],
+ ['label-rise','Rise & Fade','Entrance','Slide actual labels upward into place while fading in.'],
+ ['label-slide','Slide In','Entrance','Slide real labels slightly sideways to their positions.'],
+ ['label-pop','Soft Pop','Entrance','Scale the actual labels gently from smaller size to exact final legible size.'],
+ ['label-flip','Vertical Flip','Entrance','Flip real SVG text in gently, ending upright and correctly aligned.'],
+ ['label-focus','Focus In','Entrance','Resolve soft blur on the existing labels to full sharpness.'],
+ ['label-type','Text Wipe','Entrance','Reveal actual label text left to right using clip-path; no fabricated count-up.'],
+ ['label-wave','Label Wave','Accent','Highlight actual labels sequentially by subtle opacity and brightness.'],
+ ['label-glow','Label Glow','Accent','Subtle halo pulses on real text with high contrast.'],
+ ['label-bounce','Label Lift','Entrance','Move each real label a few pixels, settling in its correct location.'],
+ ['label-underline','Text Accent','Accent','Gently accent existing label text via a color-preserving highlight.']
+];
+const libraries={visual:visualEffects,labels:labelEffects,background:bgEffects};
+const layerTitles={visual:'Visual elements',labels:'Data labels',background:'Background'};
+const defaults=()=>({visual:{effect:null,duration:'3',mode:'once',intensity:'balanced'},labels:{effect:'still',duration:'2',mode:'once',intensity:'balanced'},background:{effect:'still',duration:'3',mode:'loop',intensity:'subtle'}});
+const state={chart:null,palette:null,layer:'visual',layers:defaults(),step:0,filter:'All',paused:false,extra:{}};
 const get=id=>$(id)?.value.trim()||'', esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const currentChart=()=>charts.find(c=>c[0]===state.chart), currentPalette=()=>palettes[state.palette], currentEffect=()=>effects.find(e=>e[0]===state.effect);
+const currentChart=()=>charts.find(c=>c[0]===state.chart), currentPalette=()=>palettes[state.palette];
+const compatible=(e,kind=state.chart||'column')=>!e[4]||e[4].split(' ').includes(kind);
+const layerEffect=(layer)=>libraries[layer].find(e=>e[0]===state.layers[layer].effect)||libraries[layer][0];
+const currentEffect=()=>layerEffect(state.layer);
+const config=()=>state.layers[state.layer];
+function captureControls(){for(const k of ['duration','mode','intensity'])config()[k]=get(k);}
+function loadControls(){for(const k of ['duration','mode','intensity'])$(k).value=config()[k];}
+function checkCompatibility(){const chosen=visualEffects.find(e=>e[0]===state.layers.visual.effect);if(chosen&&!compatible(chosen))state.layers.visual.effect=null;}
 const selectedFields=()=>currentChart()?.[3].split(' ').filter(Boolean)||[];
 const paletteVar=['--chart-bg','--fg','--c1','--c2','--c3','--c4'];
 const C=['var(--c1)','var(--c2)','var(--c3)','var(--c4)'];
@@ -74,7 +124,7 @@ const ln=(x,y,x2,y2,c='currentColor',op=.2,w=1)=>'<line x1="'+x+'" y1="'+y+'" x2
 const circ=(x,y,r,c,op=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" opacity="'+op+'"/>';
 const vals=[78,54,91,66,43,83], cats=['Jan','Feb','Mar','Apr','May','Jun'], series=[31,47,22,39,51,27];
 function chartSvg(kind,mini=false) {
- const labels=mini?false:$('labels').checked,axes=mini?false:$('axes').checked;
+ const labels=mini==='labels'?true:mini?false:$('labels').checked,axes=mini?false:$('axes').checked;
  const rows=Math.min(6, Math.max(1,Number(get('topN'))||6)); let s='';
  const fmt=n=>get('format').startsWith('Percentage')?n+'%':get('format').startsWith('Decimal')?n+'.00':get('format').startsWith('JOD')?'JD '+n:get('format').startsWith('USD')?'$'+n:get('format').startsWith('Compact')?n+'K':String(n);
  const order=Array.from({length:rows},(_,i)=>i);
@@ -133,18 +183,6 @@ function chartSvg(kind,mini=false) {
  if(kind==='map')[[104,75,13],[240,66,19],[368,85,10],[250,146,15]].forEach(([x,y,r],i)=>s+=circ(x,y,r,C[i],.8));
  s+=tx(240,197,'SCHEMATIC ONLY · NATIVE MAP','middle',9,.7);
  }
- // Optional accent overlays mirror real sample geometry without hiding the marks.
- if(!mini&&['draw','spark'].includes(state.effect)&&['line','area','stackarea','pctarea','ribbon','combo','combostack'].includes(kind)){
-   const path=s.match(/<polyline[^>]+>/)?.[0];if(path)s+=path.replace('<polyline ', '<polyline class="series-trace" ').replace(/stroke="[^"]+"/,'stroke="var(--c2)"');
- }
- if(!mini&&state.effect==='grow'&&['bar','column','stackbar','stackcol','pctbar','pctcol','combo','combostack'].includes(kind)){
-   const marks=s.match(/<rect[^>]+fill="var\(--c1\)"[^>]+\/>/g)||[];
-   s+=marks.map(v=>v.replace('class=""','class="bar-glint '+(kind.includes('bar')?'horizontal':'vertical')+'"').replace('fill="var(--c1)"','fill="var(--c2)"')).join('');
- }
- if(!mini&&state.effect==='segments'&&['pie','donut','ring'].includes(kind)){
-   const segment=s.match(/<(?:circle|path)[^>]+(?:stroke|fill)="var\(--c1\)"[^>]*\/>/g)||[];
-   s+=segment.map(v=>v.replace(/<(circle|path)/,'<$1 class="segment-glint"').replace(/(stroke|fill)="var\(--c1\)"/,'$1="var(--c2)"')).join('');
- }
  return svg(s);
 }
 function miniature(kind){return chartSvg(kind,true);}
@@ -155,10 +193,39 @@ function renderCharts(){
 function renderPalettes(){
  $('palettes').innerHTML=palettes.map((p,i)=>'<button type="button" class="palette" data-palette="'+i+'" aria-pressed="'+(state.palette===i)+'"><span class="swatches">'+p.slice(1).map(c=>'<i style="background:'+c+'"></i>').join('')+'</span><strong>'+p[0]+'</strong></button>').join('');
 }
+function markElements(root,kind){
+ const svg=root.querySelector('svg');if(!svg)return;
+ const slices=['pie','donut','ring','gauge'].includes(kind),card=['card','kpi','multi'].includes(kind);
+ let marks=[];
+ if(slices)marks=[...svg.querySelectorAll('path[fill^="var"],circle[stroke^="var"],path[stroke^="var"]')];
+ else marks=[...svg.querySelectorAll('rect[fill^="var"],path[fill^="var"],path[stroke^="var"],polyline[stroke^="var"],circle[fill^="var"],line[stroke^="var"],polygon[fill^="var"]')];
+ if(card)[...svg.querySelectorAll('text')].filter(n=>+n.getAttribute('font-size')>=26).forEach(n=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g');n.before(g);g.appendChild(n);marks.push(g);});
+ marks.forEach((node,i)=>{
+  node.classList.add('data-mark');node.style.setProperty('--mark-i',i);node.style.setProperty('--mark-total',Math.max(1,marks.length));
+  const tag=node.tagName.toLowerCase();
+  if(tag==='rect')node.classList.add('rect-mark');
+  if((tag==='polyline'||tag==='path')&&node.getAttribute('fill')==='none'&&node.getAttribute('stroke')?.startsWith('var')){node.classList.add('line-mark');try{const len=node.getTotalLength();node.style.setProperty('--path-len',len);if(!node.hasAttribute('stroke-dasharray')){node.style.setProperty('--dash-final',len);node.style.setProperty('--dash-gap',len);}}catch{}}
+  if(slices){
+    node.classList.add('slice-mark');let angle=0;
+    if(tag==='circle'){const rotation=node.getAttribute('transform');if(rotation){const group=document.createElementNS('http://www.w3.org/2000/svg','g');group.setAttribute('transform',rotation);node.before(group);group.appendChild(node);node.removeAttribute('transform');}const dash=node.getAttribute('stroke-dasharray')?.split(/[, ]+/).map(Number);const offset=Number(node.getAttribute('stroke-dashoffset')||0);if(dash?.length>=2){node.classList.add('arc-mark');node.style.setProperty('--dash-final',dash[0]);node.style.setProperty('--dash-gap',dash[1]);angle=(Math.abs(offset)+dash[0]/2)/dash[1]*Math.PI*2-(rotation?0:Math.PI/2);}}
+    else if(tag==='path'&&kind==='pie'){const d=node.getAttribute('d')?.match(/M170 99 L([-\d.]+) ([-\d.]+) A81 81 0 \d 1 ([-\d.]+) ([-\d.]+)/);if(d){let a=Math.atan2(+d[2]-99,+d[1]-170),b=Math.atan2(+d[4]-99,+d[3]-170);while(b<a)b+=Math.PI*2;angle=(a+b)/2;}}
+    node.style.setProperty('--dx',(Math.cos(angle)*12).toFixed(2)+'px');node.style.setProperty('--dy',(Math.sin(angle)*12).toFixed(2)+'px');
+  }
+ });
+ const texts=[...svg.querySelectorAll('text')];
+ texts.filter(n=>!n.classList.contains('data-mark')).forEach((node,i)=>{node.classList.add('data-label');node.style.setProperty('--label-i',i);node.style.setProperty('--label-total',Math.max(1,texts.length));});
+ // A Card's main numeric value is a data mark and label. Animate it as a mark, never twice.
+ root.classList.toggle('horizontal-bars',['bar','stackbar','pctbar','lollipop'].includes(kind));
+}
 function renderMotions(){
- const types=['All',...new Set(effects.map(e=>e[2]))];
+ const oldScroll=$('motions').scrollTop,kind=state.chart||'column',lib=libraries[state.layer].filter(e=>compatible(e,kind)),types=['All',...new Set(lib.map(e=>e[2]))];
+ if(!types.includes(state.filter))state.filter='All';
+ document.querySelectorAll('[data-layer]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.layer===state.layer)));
+ document.querySelectorAll('[data-layer-name]').forEach(b=>b.textContent=state.layers[b.dataset.layerName].effect?layerEffect(b.dataset.layerName)[1]:'اختر حركة');
+ $('layerNote').textContent={visual:'حركات عناصر '+(currentChart()?.[1]||'الرسم')+' الفعلية. الخيارات تتغير مع نوع الرسم.',labels:'حركات الارقام والتسميات نفسها. معاينة مصغرة مع Data Labels.',background:'مؤثرات مستقلة على خلفية الرسم وحدوده فقط.'}[state.layer];
  $('motionFilters').innerHTML=types.map(t=>'<button type="button" class="filter" data-filter="'+t+'" aria-pressed="'+(state.filter===t)+'">'+t+'</button>').join('');
- $('motions').innerHTML=effects.filter(e=>state.filter==='All'||e[2]===state.filter).map(e=>'<button type="button" class="motion" data-effect="'+e[0]+'" aria-pressed="'+(e[0]===state.effect)+'" title="'+esc(e[3])+'"><span class="motion-preview fx-'+e[0]+'"><svg viewBox="0 0 100 45" aria-hidden="true"><path d="M10 36 L28 24 L44 29 L61 12 L80 16 L90 6" fill="none" stroke="var(--c1)" stroke-width="2.5" stroke-linecap="round"/><path class="accent-motion" d="M10 36 L28 24 L44 29 L61 12 L80 16 L90 6" fill="none" stroke="var(--c2)" stroke-width="2.5" stroke-linecap="round"/></svg><i class="decor"></i></span>'+e[1]+'</button>').join('');
+ $('motions').innerHTML=lib.filter(e=>state.filter==='All'||e[2]===state.filter).map(e=>'<button type="button" class="motion" data-effect="'+e[0]+'" aria-pressed="'+(e[0]===config().effect)+'" title="'+esc(e[3])+'"><span class="motion-preview layer-mini '+(state.layer==='background'?'fx-':state.layer==='visual'?'vis-':'lab-')+e[0]+'">'+chartSvg(kind,state.layer==='labels'?'labels':true)+'<i class="decor"></i></span>'+e[1]+'</button>').join('');
+ $('motions').querySelectorAll('.layer-mini').forEach(el=>{const p=currentPalette()||palettes[0];paletteVar.forEach((k,i)=>el.style.setProperty(k,p[i+1]));markElements(el,kind);});$('motions').scrollTop=oldScroll;
 }
 function renderFields(){
  for(const key of Object.keys(fieldMeta)){const el=$('extra-'+key);if(el)state.extra[key]=el.value;}
@@ -169,12 +236,13 @@ function step(n){
  state.step=Math.max(0,Math.min(2,n));document.querySelectorAll('[data-step]').forEach(b=>b.setAttribute('aria-selected',String(+b.dataset.step===state.step)));for(let i=0;i<3;i++)$('step'+i).hidden=i!==state.step;$('prev').disabled=state.step===0;$('next').textContent=state.step===2?'البرومبت ↓':'التالي ←';
 }
 function required(){
- const list=[['chart',!!state.chart,'نوع الرسم'],['table',!!get('tableName'),'اسم الجدول'],['kind',!!get('metricKind'),'نوع القيمة'],['metric',!!get('metric'),'اسم القيمة'],...selectedFields().map(k=>[k,!!get('extra-'+k),fieldMeta[k][0]]),['title',!!get('title'),'العنوان'],['width',$('width').validity.valid&&!!get('width'),'عرض صحيح'],['height',$('height').validity.valid&&!!get('height'),'ارتفاع صحيح'],['format',!!get('format'),'تنسيق الرقم'],['top',$('topN').validity.valid&&!!get('topN'),'عدد الفئات'],['sort',!!get('sort'),'الترتيب'],['palette',state.palette!==null,'لوحة الالوان'],['effect',!!state.effect,'الحركة']];
+ const list=[['chart',!!state.chart,'نوع الرسم'],['table',!!get('tableName'),'اسم الجدول'],['kind',!!get('metricKind'),'نوع القيمة'],['metric',!!get('metric'),'اسم القيمة'],...selectedFields().map(k=>[k,!!get('extra-'+k),fieldMeta[k][0]]),['title',!!get('title'),'العنوان'],['width',$('width').validity.valid&&!!get('width'),'عرض صحيح'],['height',$('height').validity.valid&&!!get('height'),'ارتفاع صحيح'],['format',!!get('format'),'تنسيق الرقم'],['top',$('topN').validity.valid&&!!get('topN'),'عدد الفئات'],['sort',!!get('sort'),'الترتيب'],['palette',state.palette!==null,'لوحة الالوان'],['effect',!!state.layers.visual.effect,'حركة عناصر الرسم']];
  if(get('metricKind')==='field')list.push(['aggregation',!!get('aggregation'),'طريقة التجميع']);
  return list;
 }
+function effectiveMode(layer){const e=layerEffect(layer),a=state.layers[layer];return layer!=='background'&&e[0]!=='still'&&!['Accent'].includes(e[2])&&a.mode==='loop'?'once':a.mode;}
 function spec(){
- const c=currentChart(),p=currentPalette(),e=currentEffect(),geo=['map','filledmap'].includes(c[0]),measure=get('metricKind')==='measure',format=get('format');
+ const c=currentChart(),p=currentPalette(),geo=['map','filledmap'].includes(c[0]),measure=get('metricKind')==='measure',format=get('format');
  const lines=[
  'ROLE: Senior Power BI developer, DAX specialist and premium visual designer.',
  'Create a production-ready '+c[1]+' for my Power BI report. Output a complete paste-ready solution, not a mockup.',
@@ -196,9 +264,9 @@ function spec(){
  'Use polished spacing, contrast, concise numerical labels, and no clipped rows or unwanted scrollbars. If capacity is insufficient, explicitly recommend a smaller Top N or larger visual rather than silently omitting data.',
  '',
  '3. MOTION',
- 'Selected effect: '+e[1]+' — '+e[3],
- 'Duration: '+get('duration')+' seconds; intensity: '+get('intensity')+'; behavior: '+get('mode')+'.',
- 'STATIC FIRST: accurate data-bearing shapes must always be fully visible at final sizes even if CSS animations are unsupported, disabled, interrupted or restarted. Animate only a nonessential decorative layer; no zero-scale, zero-height, zero-width, opacity:0 or clipping as a fallback on real bars, dots, labels or series. Scope CSS, honor prefers-reduced-motion, no intrusive flashing. No JavaScript, external libraries, or network assets in the HTML Content measure.',
+ ...Object.keys(libraries).flatMap(layer=>{const a=state.layers[layer],e=layerEffect(layer);return [layerTitles[layer]+': '+e[1]+' — '+e[3], 'Duration: '+a.duration+' seconds; intensity: '+a.intensity+'; behavior: '+effectiveMode(layer)+'.'];}),
+ 'Animate the requested ACTUAL SVG data marks (bars, paths, circles, slices, cells), the actual data-label text, and the independent background according to the three selections above. Do not substitute background-only animation for visual-element or label motion.',
+ 'STATIC FIRST with real entrance animation: declare correct final geometry and visible text in the base SVG/CSS, before animation. For one-time entrances, keyframes may temporarily reveal, move, scale, clip or fade actual marks/labels, then settle at the exact correct geometry/text. No permanently hidden or zero-size base state, no persistent hidden fill mode on real marks; only a bounded and tested entrance delay may use backwards, no fake intermediate numbers. Do not repeatedly distort data values; geometry-changing entrance motion runs once, even if loop was requested. For ambient/hover accent use brightness or glow without changing size or hiding data. If CSS is unsupported or reduced motion is enabled, the full correct static visual must show. Scope CSS; no intrusive flashing. No JavaScript, external libraries or network assets inside the HTML Content measure.',
  'Browser preview is illustrative. If this effect cannot be supported within the chosen HTML Content edition, disclose the limitation and use a static or CSS/SVG alternative; do not promise native cross-filtering, drillthrough, or tooltips.',
  '',
  '4. OUTPUT AND ACCEPTANCE',
@@ -209,14 +277,22 @@ function spec(){
  return lines.join('\n');
 }
 function update(){
- const p=currentPalette()||palettes[0],c=currentChart()||charts[1],e=currentEffect()||effects[0],visual=$('visual');
+ const p=currentPalette()||palettes[0],c=currentChart()||charts[1],visual=$('visual');
  $('aggregationBox').hidden=get('metricKind')!=='field';$('aggregation').required=get('metricKind')==='field';
  $('chosenChart').textContent=currentChart()?.[1]||'اختر Chart';$('chosenChartIcon').textContent=currentChart()?'▥':'＋';
  $('previewType').textContent=c[1].toUpperCase();$('sizeLabel').textContent=get('width')+' × '+get('height');$('visualTitle').textContent=get('title')||'Monthly Performance';$('visualFields').textContent=(get('tableName')||'FACT TABLE')+' / '+(get('metric')||'METRIC')+(selectedFields().length?' / '+selectedFields().map(k=>get('extra-'+k)).filter(Boolean).join(' · '):'');$('visualLegend').hidden=!$('legend').checked;
  paletteVar.forEach((k,i)=>visual.style.setProperty(k,p[i+1]));
- visual.style.setProperty('--chart-font',get('font')+',sans-serif');visual.style.setProperty('--r',get('radius')+'px');visual.style.setProperty('--speed',get('duration')+'s');visual.style.setProperty('--loops',get('mode')==='once'?'1':'infinite');visual.style.setProperty('--power',{subtle:.36,balanced:.65,bold:1}[get('intensity')]);
- visual.className='visual fx-'+e[0]+(state.paused?' paused':'')+(get('mode')==='hover'?' hovermode':'');
- $('plot').innerHTML=chartSvg(c[0]);$('effectName').textContent=currentEffect()?.[1]||'اختر حركة من المكتبة';$('radiusValue').textContent=get('radius')+' px';$('durationValue').textContent=get('duration')+'s';
+ visual.style.setProperty('--chart-font',get('font')+',sans-serif');visual.style.setProperty('--r',get('radius')+'px');
+ const power={subtle:.36,balanced:.65,bold:1};
+ for(const layer of Object.keys(libraries)){
+  const a=state.layers[layer],prefix={visual:'vis',labels:'lab',background:'bg'}[layer];visual.style.setProperty('--'+prefix+'-speed',a.duration+'s');visual.style.setProperty('--'+prefix+'-loops',effectiveMode(layer)==='loop'?'infinite':'1');visual.style.setProperty('--'+prefix+'-power',power[a.intensity]);visual.style.setProperty('--'+prefix+'-delay',a.duration+'s');
+ }
+ visual.style.setProperty('--speed',state.layers.background.duration+'s');visual.style.setProperty('--loops',state.layers.background.mode==='once'?'1':'infinite');visual.style.setProperty('--power',power[state.layers.background.intensity]);
+ visual.className='visual fx-'+layerEffect('background')[0]+' vis-'+layerEffect('visual')[0]+' lab-'+layerEffect('labels')[0]+(state.paused?' paused':'')+Object.keys(libraries).map(l=>effectiveMode(l)==='hover'?' hover-'+l:'').join('');
+ $('plot').innerHTML=chartSvg(c[0]);markElements($('plot'),c[0]);visual.classList.toggle('horizontal-bars',['bar','stackbar','pctbar','lollipop'].includes(c[0]));
+ $('effectName').textContent=Object.keys(libraries).map(l=>layerTitles[l]+': '+(state.layers[l].effect?layerEffect(l)[1]:'Not chosen')).join(' · ');
+ $('radiusValue').textContent=get('radius')+' px';$('durationValue').textContent=get('duration')+'s';
+ $('modeHint').textContent=effectiveMode(state.layer)!==config().mode?'حركة الظهور تطبق مرة واحدة لحماية معنى الرسم.':'';
  fit();
  const checks=required(),missing=checks.filter(x=>!x[1]),pct=Math.round(100*(checks.length-missing.length)/checks.length);
  $('progress').textContent=pct+'%';$('ready').textContent=missing.length?'غير مكتمل':'جاهز';$('missing').textContent=missing.length?'المتبقي: '+missing.map(x=>x[2]).join('، '):'المواصفات مكتملة - البرومبت جاهز للنسخ.';$('missing').classList.toggle('ok',!missing.length);$('prompt').value=missing.length?'':spec();
@@ -224,15 +300,17 @@ function update(){
 }
 function fit(){let shell=$('canvasShell'),v=$('visual'),r=Math.max(.15,Math.min(20,(Number(get('width'))||800)/(Number(get('height'))||400))),cs=getComputedStyle(shell),w=shell.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),h=shell.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);if(w<=0||h<=0)return;v.style.width=Math.min(w,h*r)+'px';v.style.height=Math.min(h,w/r)+'px';}
 let timer;function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(timer);timer=setTimeout(()=>$('toast').classList.remove('show'),2200);}
-function restart(){const v=$('visual');v.classList.remove('fx-'+(state.effect||'still'));void v.offsetWidth;v.classList.add('fx-'+(state.effect||'still'));}
-$('chartCount').textContent=charts.length;$('paletteCount').textContent=palettes.length;$('motionCount').textContent=effects.length;
+function restart(){const v=$('visual');const classes=v.className;v.className='visual';void v.offsetWidth;v.className=classes;}
+$('chartCount').textContent=charts.length;$('paletteCount').textContent=palettes.length;$('motionCount').textContent=visualEffects.length+labelEffects.length+bgEffects.length;
 $('chartPicker').onclick=()=>{renderCharts();$('chartDialog').showModal();$('chartSearch').focus();};
 $('chartSearch').oninput=renderCharts;$('closeChart').onclick=()=>$('chartDialog').close();$('chartDialog').addEventListener('click',ev=>{if(ev.target===$('chartDialog'))$('chartDialog').close();});
-$('charts').onclick=ev=>{const b=ev.target.closest('[data-chart]');if(!b)return;state.chart=b.dataset.chart;renderFields();$('chartDialog').close();update();};
-$('palettes').onclick=ev=>{const b=ev.target.closest('[data-palette]');if(!b)return;state.palette=+b.dataset.palette;renderPalettes();update();};
-$('motions').onclick=ev=>{const b=ev.target.closest('[data-effect]');if(!b)return;state.effect=b.dataset.effect;state.paused=false;$('pause').setAttribute('aria-pressed','false');$('pause').textContent='Ⅱ';renderMotions();update();restart();};
+$('charts').onclick=ev=>{const b=ev.target.closest('[data-chart]');if(!b)return;state.chart=b.dataset.chart;checkCompatibility();renderFields();renderMotions();$('chartDialog').close();update();};
+$('palettes').onclick=ev=>{const b=ev.target.closest('[data-palette]');if(!b)return;state.palette=+b.dataset.palette;renderPalettes();renderMotions();update();};
+$('motions').onclick=ev=>{const b=ev.target.closest('[data-effect]');if(!b)return;config().effect=b.dataset.effect;if(state.layer==='labels'&&b.dataset.effect!=='still')$('labels').checked=true;state.paused=false;$('pause').setAttribute('aria-pressed','false');$('pause').textContent='Ⅱ';renderMotions();update();restart();};
 $('motionFilters').onclick=ev=>{const b=ev.target.closest('[data-filter]');if(b){state.filter=b.dataset.filter;renderMotions();}};
-form.addEventListener('input',update);form.addEventListener('change',update);form.onsubmit=e=>e.preventDefault();
+$('motionLayers').onclick=ev=>{const b=ev.target.closest('[data-layer]');if(!b)return;captureControls();state.layer=b.dataset.layer;state.filter='All';$('motions').scrollTop=0;loadControls();renderMotions();update();};
+function onInput(e){if(['duration','mode','intensity'].includes(e.target.id))captureControls();update();}
+form.addEventListener('input',onInput);form.addEventListener('change',onInput);form.onsubmit=e=>e.preventDefault();
 document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>step(+b.dataset.step));
 $('prev').onclick=()=>step(state.step-1);$('next').onclick=()=>{if(state.step<2)step(state.step+1);else $('result').scrollIntoView({behavior:'smooth',block:'nearest'});};
 $('pause').onclick=()=>{state.paused=!state.paused;$('pause').setAttribute('aria-pressed',String(state.paused));$('pause').textContent=state.paused?'▶':'Ⅱ';$('visual').classList.toggle('paused',state.paused);};
@@ -242,7 +320,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('canvasShell').cl
 $('copy').onclick=async()=>{if(required().some(x=>!x[1]))return;try{await navigator.clipboard.writeText($('prompt').value);toast('تم نسخ البرومبت');}catch{$('prompt').focus();$('prompt').select();toast('حددنا النص، انسخه يدويا');}};
 $('download').onclick=()=>{if(required().some(x=>!x[1]))return;const u=URL.createObjectURL(new Blob([$('prompt').value],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='PowerBI_Motion_Prompt.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
 $('chat').onclick=e=>{if(required().some(x=>!x[1]))e.preventDefault();};
-$('reset').onclick=()=>{form.reset();Object.assign(state,{chart:null,palette:null,effect:null,step:0,filter:'All',paused:false,extra:{}});$('dynamicFields').innerHTML='';$('pause').textContent='Ⅱ';$('pause').setAttribute('aria-pressed','false');renderFields();renderPalettes();renderMotions();step(0);update();};
+$('reset').onclick=()=>{form.reset();Object.assign(state,{chart:null,palette:null,layer:'visual',layers:defaults(),step:0,filter:'All',paused:false,extra:{}});$('dynamicFields').innerHTML='';$('pause').textContent='Ⅱ';$('pause').setAttribute('aria-pressed','false');renderFields();renderPalettes();loadControls();renderMotions();step(0);update();};
 new ResizeObserver(fit).observe($('canvasShell'));$('canvasShell').addEventListener('fullscreenchange',fit);
-renderPalettes();renderMotions();step(0);update();
+renderPalettes();loadControls();renderMotions();step(0);update();
 })();
