@@ -20,6 +20,22 @@ const palettes=[
  ['Sage Linen','#f3f4ec','#263a30','#497f64','#a26b36','#695c9a','#6c877e'],['Studio Blue','#eef4ff','#172f55','#2c63d5','#168477','#a65d28','#63749e'],
  ['Black & Ice','#111519','#f6fbff','#f1f6fa','#7bdede','#9cadd8','#677582'],['Cobalt Sunset','#182346','#f5f6ff','#7399ff','#ffb68a','#d9d58b','#8195bf']
 ];
+const backgrounds=[
+ ['Midnight Ink','#101629','#edf4ff','#26395d','#57459a','#82c8ef','linear-gradient(140deg,#101629,#20243b)'],
+ ['Deep Ocean','#0b2635','#e4f6ff','#155773','#1a6992','#3bbfba','linear-gradient(145deg,#0b2635,#103c43)'],
+ ['Carbon Glass','#171c20','#f2f7f4','#334447','#5b6f64','#ddf895','linear-gradient(145deg,#171c20,#242d31)'],
+ ['Pitch Black','#090b0d','#f9fbff','#20252c','#556273','#9aa8bf','linear-gradient(145deg,#090b0d,#14171b)'],
+ ['Royal Violet','#211b33','#fff6ff','#4c3868','#82569c','#c19bf8','linear-gradient(145deg,#211b33,#3a254b)'],
+ ['Ember Dusk','#2a1a20','#fff1e8','#60323a','#934d35','#e9a17c','linear-gradient(145deg,#2a1a20,#422822)'],
+ ['Forest Mist','#132b24','#effaf3','#295845','#5b7940','#9ddcaf','linear-gradient(145deg,#132b24,#263d2d)'],
+ ['Cobalt Horizon','#182346','#f5f6ff','#304b85','#7c507a','#9fabfc','linear-gradient(150deg,#182346,#242c62)'],
+ ['Cloud Pearl','#f4f7f8','#17282f','#d4ecf2','#d9d9f8','#8ab6c2','linear-gradient(145deg,#f4f7f8,#dfe9f1)'],
+ ['White Studio','#fff','#172229','#e6eef0','#dae3e5','#b0c6c7','linear-gradient(145deg,#ffffff,#eff4f5)'],
+ ['Warm Ivory','#f7f1e5','#3c3226','#ecdfc6','#f3dcd1','#b59b7c','linear-gradient(145deg,#f7f1e5,#e9dec9)'],
+ ['Sage Linen','#eef4eb','#20382b','#d6e6cd','#bddec9','#81ab84','linear-gradient(145deg,#eef4eb,#dce8d5)'],
+ ['Rose Quartz','#f9eff3','#482238','#f1d2df','#e3d6f2','#c28caa','linear-gradient(145deg,#f9eff3,#eaddeb)'],
+ ['Glacier Blue','#edf5ff','#163258','#ccdef9','#c3e7eb','#88aee0','linear-gradient(145deg,#edf5ff,#dce9ff)']
+];
 const effects=[
  ['still','Static / no motion','Basic','No CSS animation; fully visible static chart.'],
  ['neon','Neon Pulse','Light','Gentle animated glow around the card edge.'],
@@ -104,9 +120,9 @@ const labelEffects=[
 const libraries={visual:visualEffects,labels:labelEffects,background:bgEffects};
 const layerTitles={visual:'Visual elements',labels:'Data labels',background:'Background'};
 const defaults=()=>({visual:{effect:null,duration:'3',mode:'once',intensity:'balanced'},labels:{effect:'still',duration:'2',mode:'once',intensity:'balanced'},background:{effect:'still',duration:'3',mode:'loop',intensity:'subtle'}});
-const state={chart:null,palette:null,layer:'visual',layers:defaults(),step:0,filter:'All',paused:false,extra:{}};
+const state={chart:null,palette:null,background:null,paletteLayer:'chart',layer:'visual',layers:defaults(),step:0,filter:'All',paused:false,extra:{}};
 const get=id=>$(id)?.value.trim()||'', esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const currentChart=()=>charts.find(c=>c[0]===state.chart), currentPalette=()=>palettes[state.palette];
+const currentChart=()=>charts.find(c=>c[0]===state.chart), currentPalette=()=>palettes[state.palette], currentBackground=()=>backgrounds[state.background];
 const compatible=(e,kind=state.chart||'column')=>!e[4]||e[4].split(' ').includes(kind);
 const layerEffect=(layer)=>libraries[layer].find(e=>e[0]===state.layers[layer].effect)||libraries[layer][0];
 const currentEffect=()=>layerEffect(state.layer);
@@ -116,6 +132,9 @@ function loadControls(){for(const k of ['duration','mode','intensity'])$(k).valu
 function checkCompatibility(){const chosen=visualEffects.find(e=>e[0]===state.layers.visual.effect);if(chosen&&!compatible(chosen))state.layers.visual.effect=null;}
 const selectedFields=()=>currentChart()?.[3].split(' ').filter(Boolean)||[];
 const paletteVar=['--chart-bg','--fg','--c1','--c2','--c3','--c4'];
+function applyPalette(el){const p=currentPalette()||palettes[0],b=currentBackground()||backgrounds[2];paletteVar.forEach((k,i)=>el.style.setProperty(k,i===0?b[1]:i===1?b[2]:p[i+1]));el.style.setProperty('--chart-background',b[6]);['--bg1','--bg2','--bg3'].forEach((k,i)=>el.style.setProperty(k,b[i+3]));}
+function contrast(hex1,hex2){const l=h=>{let s=h.slice(1);if(s.length===3)s=s.split('').map(x=>x+x).join('');return [...[0,2,4]].map(i=>parseInt(s.slice(i,i+2),16)/255).map(n=>n<=.04045?n/12.92:Math.pow((n+.055)/1.055,2.4)).reduce((a,n,i)=>a+n*[.2126,.7152,.0722][i],0)};const a=l(hex1),b=l(hex2);return(Math.max(a,b)+.05)/(Math.min(a,b)+.05);}
+
 const C=['var(--c1)','var(--c2)','var(--c3)','var(--c4)'];
 const svg=(s)=>'<svg viewBox="0 0 480 200" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustrative sample chart">'+s+'</svg>';
 const rect=(x,y,w,h,c,rx=5,cl='')=>'<rect x="'+x+'" y="'+y+'" width="'+Math.max(0,w)+'" height="'+Math.max(0,h)+'" rx="'+rx+'" fill="'+c+'" class="'+cl+'"/>';
@@ -192,7 +211,12 @@ function renderCharts(){
  if(!$('charts').children.length)$('charts').textContent='ما في رسم مطابق للبحث.';
 }
 function renderPalettes(){
- $('palettes').innerHTML=palettes.map((p,i)=>'<button type="button" class="palette" data-palette="'+i+'" aria-pressed="'+(state.palette===i)+'"><span class="swatches">'+p.slice(1).map(c=>'<i style="background:'+c+'"></i>').join('')+'</span><strong>'+p[0]+'</strong></button>').join('');
+ $('palettes').innerHTML=palettes.map((p,i)=>'<button type="button" class="palette" data-palette="'+i+'" aria-pressed="'+(state.palette===i)+'"><span class="swatches">'+p.slice(3).map(c=>'<i style="background:'+c+'"></i>').join('')+'</span><strong>'+p[0]+'</strong></button>').join('');
+ $('backgrounds').innerHTML=backgrounds.map((b,i)=>'<button type="button" class="palette background-palette" data-background="'+i+'" aria-pressed="'+(state.background===i)+'"><span class="background-swatch" style="background:'+b[6]+';color:'+b[2]+'"><b>Aa</b><i style="background:'+b[3]+'"></i><i style="background:'+b[4]+'"></i><i style="background:'+b[5]+'"></i></span><strong>'+b[0]+'</strong></button>').join('');
+ document.querySelectorAll('[data-palette-layer]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.paletteLayer===state.paletteLayer)));
+ $('palettes').hidden=state.paletteLayer!=='chart';$('backgrounds').hidden=state.paletteLayer!=='background';
+ $('chartPaletteName').textContent=currentPalette()?.[0]||'اختر الوان الرسم';$('backgroundPaletteName').textContent=currentBackground()?.[0]||'اختر الخلفية';
+ const p=currentPalette(),b=currentBackground();$('paletteHint').textContent=p&&b&&p.slice(3).some(c=>contrast(c,b[1])<2.5)?'بعض الوان الرسم قريبة من لون الخلفية. يفضل اختيار تباين اعلى، او اطلب تعديل التباين في البرومبت.':'الوان الرسم والخلفية مستقلة. اختر كل لوحة على حدة.';
 }
 function markElements(root,kind){
  const svg=root.querySelector('svg');if(!svg)return;
@@ -227,7 +251,7 @@ function renderMotions(){
  $('layerNote').textContent={visual:'حركات عناصر '+(currentChart()?.[1]||'الرسم')+' الفعلية. الخيارات تتغير مع نوع الرسم.',labels:'حركات الارقام والتسميات نفسها. معاينة مصغرة مع Data Labels.',background:'مؤثرات مستقلة على خلفية الرسم وحدوده فقط.'}[state.layer];
  $('motionFilters').innerHTML=types.map(t=>'<button type="button" class="filter" data-filter="'+t+'" aria-pressed="'+(state.filter===t)+'">'+t+'</button>').join('');
  $('motions').innerHTML=lib.filter(e=>state.filter==='All'||e[2]===state.filter).map(e=>'<button type="button" class="motion" data-effect="'+e[0]+'" aria-pressed="'+(e[0]===config().effect)+'" title="'+esc(e[3])+'"><span class="motion-preview layer-mini '+(state.layer==='background'?'fx-':state.layer==='visual'?'vis-':'lab-')+e[0]+'">'+chartSvg(kind,state.layer==='labels'?'labels':true)+'<i class="decor"></i></span>'+e[1]+'</button>').join('');
- $('motions').querySelectorAll('.layer-mini').forEach(el=>{const p=currentPalette()||palettes[0];paletteVar.forEach((k,i)=>el.style.setProperty(k,p[i+1]));markElements(el,kind);});$('motions').scrollTop=oldScroll;
+ $('motions').querySelectorAll('.layer-mini').forEach(el=>{applyPalette(el);markElements(el,kind);});$('motions').scrollTop=oldScroll;
 }
 function renderFields(){
  for(const key of Object.keys(fieldMeta)){const el=$('extra-'+key);if(el)state.extra[key]=el.value;}
@@ -235,16 +259,16 @@ function renderFields(){
  const native=state.chart==='map'||state.chart==='filledmap';if(native)$('dynamicFields').insertAdjacentHTML('beforeend','<p class="hint">تحتاج الخرائط الى Native Power BI visual. البرومبت يطلب إعداد الخريطة الأصلية وطبقة HTML منفصلة لايهام رسم جغرافي.</p>'.replace('لايهام رسم جغرافي','بدون اختلاق رسم جغرافي'));
 }
 function step(n){
- state.step=Math.max(0,Math.min(2,n));document.querySelectorAll('[data-step]').forEach(b=>b.setAttribute('aria-selected',String(+b.dataset.step===state.step)));for(let i=0;i<3;i++)$('step'+i).hidden=i!==state.step;$('prev').disabled=state.step===0;$('next').textContent=state.step===2?'البرومبت ↓':'التالي ←';
+ state.step=Math.max(0,Math.min(2,n));document.querySelectorAll('[data-step]').forEach(b=>b.setAttribute('aria-selected',String(+b.dataset.step===state.step)));for(let i=0;i<3;i++)$('step'+i).hidden=i!==state.step;$('prev').disabled=state.step===0;$('next').textContent=state.step===2?'Submit Prompt ↗':'التالي ←';
 }
 function required(){
- const list=[['chart',!!state.chart,'نوع الرسم'],['table',!!get('tableName'),'اسم الجدول'],['kind',!!get('metricKind'),'نوع القيمة'],['metric',!!get('metric'),'اسم القيمة'],...selectedFields().map(k=>[k,!!get('extra-'+k),fieldMeta[k][0]]),['title',!!get('title'),'العنوان'],['width',$('width').validity.valid&&!!get('width'),'عرض صحيح'],['height',$('height').validity.valid&&!!get('height'),'ارتفاع صحيح'],['format',!!get('format'),'تنسيق الرقم'],['top',$('topN').validity.valid&&!!get('topN'),'عدد الفئات'],['sort',!!get('sort'),'الترتيب'],['palette',state.palette!==null,'لوحة الالوان'],['effect',!!state.layers.visual.effect,'حركة عناصر الرسم']];
+ const list=[['chart',!!state.chart,'نوع الرسم'],['table',!!get('tableName'),'اسم الجدول'],['kind',!!get('metricKind'),'نوع القيمة'],['metric',!!get('metric'),'اسم القيمة'],...selectedFields().map(k=>[k,!!get('extra-'+k),fieldMeta[k][0]]),['title',!!get('title'),'العنوان'],['width',$('width').validity.valid&&!!get('width'),'عرض صحيح'],['height',$('height').validity.valid&&!!get('height'),'ارتفاع صحيح'],['format',!!get('format'),'تنسيق الرقم'],['top',$('topN').validity.valid&&!!get('topN'),'عدد الفئات'],['sort',!!get('sort'),'الترتيب'],['palette',state.palette!==null,'الوان الرسم'],['background',state.background!==null,'الوان الخلفية'],['effect',!!state.layers.visual.effect,'حركة عناصر الرسم']];
  if(get('metricKind')==='field')list.push(['aggregation',!!get('aggregation'),'طريقة التجميع']);
  return list;
 }
 function effectiveMode(layer){const e=layerEffect(layer),a=state.layers[layer];return layer!=='background'&&e[0]!=='still'&&!['Accent'].includes(e[2])&&a.mode==='loop'?'once':a.mode;}
 function spec(){
- const c=currentChart(),p=currentPalette(),geo=['map','filledmap'].includes(c[0]),measure=get('metricKind')==='measure',format=get('format');
+ const c=currentChart(),p=currentPalette(),b=currentBackground(),geo=['map','filledmap'].includes(c[0]),measure=get('metricKind')==='measure',format=get('format');
  const lines=[
  'ROLE: Senior Power BI developer, DAX specialist and premium visual designer.',
  'Create a production-ready '+c[1]+' for my Power BI report. Output a complete paste-ready solution, not a mockup.',
@@ -260,7 +284,8 @@ function spec(){
  '',
  '2. VISUAL DESIGN',
  'Canvas: '+get('width')+' x '+get('height')+' px. Make responsive to the actual container; do not use 100vh inside Power BI.',
- 'Palette: '+p[0]+'; background '+p[1]+'; text '+p[2]+'; primary series '+p[3]+'; secondary '+p[4]+'; tertiary '+p[5]+'; muted '+p[6]+'.',
+ 'Chart palette (data series only): '+p[0]+'; primary '+p[3]+'; secondary '+p[4]+'; tertiary '+p[5]+'; fourth '+p[6]+'.',
+ 'Independent background palette: '+b[0]+'; surface '+b[1]+'; text '+b[2]+'; background effect accents '+b[3]+', '+b[4]+', '+b[5]+'; background gradient '+b[6]+'. Apply background motion colors only to background; keep the chart palette on actual marks. Preserve legibility and disclose any necessary contrast correction.',
  'Font: '+get('font')+'; corner radius: '+get('radius')+' px.',
  'Data labels: '+($('labels').checked?'show where legible':'hide unless indispensable')+'; axes/grid: '+($('axes').checked?'show when applicable':'minimal')+'; legend: '+($('legend').checked?'show when applicable':'hide')+'.',
  'Use polished spacing, contrast, concise numerical labels, and no clipped rows or unwanted scrollbars. If capacity is insufficient, explicitly recommend a smaller Top N or larger visual rather than silently omitting data.',
@@ -283,7 +308,7 @@ function update(){
  $('aggregationBox').hidden=get('metricKind')!=='field';$('aggregation').required=get('metricKind')==='field';
  $('chosenChart').textContent=currentChart()?.[1]||'اختر Chart';$('chosenChartIcon').textContent=currentChart()?'▥':'＋';
  $('previewType').textContent=c[1].toUpperCase();$('sizeLabel').textContent=get('width')+' × '+get('height');$('visualTitle').textContent=get('title')||'Monthly Performance';$('visualFields').textContent=(get('tableName')||'FACT TABLE')+' / '+(get('metric')||'METRIC')+(selectedFields().length?' / '+selectedFields().map(k=>get('extra-'+k)).filter(Boolean).join(' · '):'');$('visualLegend').hidden=!$('legend').checked;
- paletteVar.forEach((k,i)=>visual.style.setProperty(k,p[i+1]));
+ applyPalette(visual);
  visual.style.setProperty('--chart-font',get('font')+',sans-serif');visual.style.setProperty('--r',get('radius')+'px');
  const power={subtle:.36,balanced:.65,bold:1};
  for(const layer of Object.keys(libraries)){
@@ -297,16 +322,17 @@ function update(){
  $('modeHint').textContent=effectiveMode(state.layer)!==config().mode?'حركة الظهور تطبق مرة واحدة لحماية معنى الرسم.':'';
  fit();
  const checks=required(),missing=checks.filter(x=>!x[1]),pct=Math.round(100*(checks.length-missing.length)/checks.length);
- $('progress').textContent=pct+'%';$('ready').textContent=missing.length?'غير مكتمل':'جاهز';$('missing').textContent=missing.length?'المتبقي: '+missing.map(x=>x[2]).join('، '):'المواصفات مكتملة - البرومبت جاهز للنسخ.';$('missing').classList.toggle('ok',!missing.length);$('prompt').value=missing.length?'':spec();
- $('copy').disabled=$('download').disabled=!!missing.length;$('chat').classList.toggle('disabled',!!missing.length);$('chat').setAttribute('aria-disabled',String(!!missing.length));
+ $('progress').textContent=pct+'%';$('ready').textContent=missing.length?'غير مكتمل':'جاهز';$('missing').textContent=missing.length?'المتبقي: '+missing.map(x=>x[2]).join('، '):'المواصفات مكتملة - اضغط Submit Prompt.';$('missing').classList.toggle('ok',!missing.length);$('submitPrompt').disabled=!!missing.length;
 }
 function fit(){let shell=$('canvasShell'),v=$('visual'),r=Math.max(.15,Math.min(20,(Number(get('width'))||800)/(Number(get('height'))||400))),cs=getComputedStyle(shell),w=shell.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),h=shell.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);if(w<=0||h<=0)return;v.style.width=Math.min(w,h*r)+'px';v.style.height=Math.min(h,w/r)+'px';}
-let timer;function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(timer);timer=setTimeout(()=>$('toast').classList.remove('show'),2200);}
+let timer;function toast(t){const dialog=$('factoryDialog');(dialog.open?dialog:document.body).appendChild($('toast'));$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(timer);timer=setTimeout(()=>$('toast').classList.remove('show'),2200);}
 function restart(){const v=$('visual');const classes=v.className;v.className='visual';void v.offsetWidth;v.className=classes;}
-$('chartCount').textContent=charts.length;$('paletteCount').textContent=palettes.length;$('motionCount').textContent=visualEffects.length+labelEffects.length+bgEffects.length;
+$('chartCount').textContent=charts.length;$('paletteCount').textContent=palettes.length+backgrounds.length;$('motionCount').textContent=visualEffects.length+labelEffects.length+bgEffects.length;
 $('chartPicker').onclick=()=>{renderCharts();$('chartDialog').showModal();$('chartSearch').focus();};
 $('chartSearch').oninput=renderCharts;$('closeChart').onclick=()=>$('chartDialog').close();$('chartDialog').addEventListener('click',ev=>{if(ev.target===$('chartDialog'))$('chartDialog').close();});
 $('charts').onclick=ev=>{const b=ev.target.closest('[data-chart]');if(!b)return;state.chart=b.dataset.chart;checkCompatibility();renderFields();renderMotions();$('chartDialog').close();update();};
+document.querySelectorAll('[data-palette-layer]').forEach(b=>b.onclick=()=>{state.paletteLayer=b.dataset.paletteLayer;renderPalettes();});
+$('backgrounds').onclick=ev=>{const b=ev.target.closest('[data-background]');if(!b)return;state.background=+b.dataset.background;renderPalettes();renderMotions();update();};
 $('palettes').onclick=ev=>{const b=ev.target.closest('[data-palette]');if(!b)return;state.palette=+b.dataset.palette;renderPalettes();renderMotions();update();};
 $('motions').onclick=ev=>{const b=ev.target.closest('[data-effect]');if(!b)return;config().effect=b.dataset.effect;if(state.layer==='labels'&&b.dataset.effect!=='still')$('labels').checked=true;state.paused=false;$('pause').setAttribute('aria-pressed','false');$('pause').textContent='Ⅱ';renderMotions();update();restart();};
 $('motionFilters').onclick=ev=>{const b=ev.target.closest('[data-filter]');if(b){state.filter=b.dataset.filter;renderMotions();}};
@@ -314,15 +340,37 @@ $('motionLayers').onclick=ev=>{const b=ev.target.closest('[data-layer]');if(!b)r
 function onInput(e){if(['duration','mode','intensity'].includes(e.target.id))captureControls();update();}
 form.addEventListener('input',onInput);form.addEventListener('change',onInput);form.onsubmit=e=>e.preventDefault();
 document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>step(+b.dataset.step));
-$('prev').onclick=()=>step(state.step-1);$('next').onclick=()=>{if(state.step<2)step(state.step+1);else $('result').scrollIntoView({behavior:'smooth',block:'nearest'});};
+$('prev').onclick=()=>step(state.step-1);$('next').onclick=()=>{if(state.step<2)step(state.step+1);else if(!$('submitPrompt').disabled)$('submitPrompt').click();else $('result').scrollIntoView({behavior:'smooth',block:'nearest'});};
 $('pause').onclick=()=>{state.paused=!state.paused;$('pause').setAttribute('aria-pressed',String(state.paused));$('pause').textContent=state.paused?'▶':'Ⅱ';$('visual').classList.toggle('paused',state.paused);};
 $('replay').onclick=()=>{state.paused=false;$('pause').setAttribute('aria-pressed','false');$('pause').textContent='Ⅱ';update();restart();};
 $('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('canvasShell').requestFullscreen();}catch{$('canvasShell').classList.toggle('expanded');fit();}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('canvasShell').classList.contains('expanded')){$('canvasShell').classList.remove('expanded');fit();}});
-$('copy').onclick=async()=>{if(required().some(x=>!x[1]))return;try{await navigator.clipboard.writeText($('prompt').value);toast('تم نسخ البرومبت');}catch{$('prompt').focus();$('prompt').select();toast('حددنا النص، انسخه يدويا');}};
-$('download').onclick=()=>{if(required().some(x=>!x[1]))return;const u=URL.createObjectURL(new Blob([$('prompt').value],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='PowerBI_Motion_Prompt.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
-$('chat').onclick=e=>{if(required().some(x=>!x[1]))e.preventDefault();};
-$('reset').onclick=()=>{form.reset();Object.assign(state,{chart:null,palette:null,layer:'visual',layers:defaults(),step:0,filter:'All',paused:false,extra:{}});$('dynamicFields').innerHTML='';$('pause').textContent='Ⅱ';$('pause').setAttribute('aria-pressed','false');renderFields();renderPalettes();loadControls();renderMotions();step(0);update();};
+let factoryToken=0,generated='';
+function enableOutput(ready){$('copy').disabled=$('download').disabled=!ready;$('chat').classList.toggle('disabled',!ready);$('chat').setAttribute('aria-disabled',String(!ready));}
+function factoryClose(){factoryToken++;generated='';$('prompt').value='';enableOutput(false);if($('factoryDialog').open)$('factoryDialog').close();}
+$('factoryClose').onclick=factoryClose;$('factoryDialog').addEventListener('close',()=>{document.body.appendChild($('toast'));$('toast').classList.remove('show');factoryToken++;generated='';$('prompt').value='';enableOutput(false);});
+$('factoryDialog').addEventListener('cancel',e=>{e.preventDefault();factoryClose();});
+$('submitPrompt').onclick=async()=>{
+ if(required().some(x=>!x[1]))return;
+ const token=++factoryToken,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const output=spec();
+ $('factoryLoading').hidden=false;$('factoryOutput').hidden=true;$('factoryDialog').classList.remove('assembled');$('factoryDialog').setAttribute('aria-labelledby','factoryTitle');$('factoryPct').textContent='0%';$('factoryProgress').style.width='0%';$('prompt').value='';enableOutput(false);$('factoryDialog').showModal();
+ const stages=['التحقق من حقول نموذج البيانات','تركيب الوان الرسم والخلفية','ضبط ثلاث طبقات للحركة','صياغة البرومبت النهائي'];
+ for(let i=0;i<4;i++){
+   if(token!==factoryToken||!$('factoryDialog').open)return;
+   $('factoryStage').textContent=stages[i];$('factoryPct').textContent=(25*(i+1))+'%';$('factoryProgress').style.width=(25*(i+1))+'%';
+   document.querySelectorAll('[data-factory]').forEach(n=>{n.classList.toggle('working',+n.dataset.factory===i);n.classList.toggle('done',+n.dataset.factory<i);});
+   if(!reduced)await new Promise(r=>setTimeout(r,470));
+ }
+ if(token!==factoryToken||!$('factoryDialog').open)return;
+ generated=output;$('prompt').value=generated;enableOutput(true);
+ $('outputChips').replaceChildren(...[currentChart()[1],currentPalette()[0],currentBackground()[0],...Object.keys(libraries).map(l=>layerEffect(l)[1])].map(v=>{const n=document.createElement('span');n.textContent=v;return n;}));
+ $('factoryLoading').hidden=true;$('factoryOutput').hidden=false;$('factoryDialog').classList.add('assembled');$('factoryDialog').setAttribute('aria-labelledby','outputTitle');$('copy').focus();
+};
+$('copy').onclick=async()=>{if(!generated)return;try{await Promise.race([navigator.clipboard.writeText(generated),new Promise((_,reject)=>setTimeout(()=>reject(new Error('clipboard timeout')),800))]);toast('تم نسخ البرومبت');}catch{$('prompt').focus();$('prompt').select();toast('حددنا النص، انسخه يدويا');}};
+$('download').onclick=()=>{if(!generated)return;const u=URL.createObjectURL(new Blob([generated],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='PowerBI_Motion_Prompt.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
+$('chat').onclick=e=>{if(!generated)e.preventDefault();};
+$('reset').onclick=()=>{factoryClose();form.reset();Object.assign(state,{chart:null,palette:null,background:null,paletteLayer:'chart',layer:'visual',layers:defaults(),step:0,filter:'All',paused:false,extra:{}});$('dynamicFields').innerHTML='';$('pause').textContent='Ⅱ';$('pause').setAttribute('aria-pressed','false');renderFields();renderPalettes();loadControls();renderMotions();step(0);update();};
 new ResizeObserver(fit).observe($('canvasShell'));$('canvasShell').addEventListener('fullscreenchange',fit);
 renderPalettes();loadControls();renderMotions();step(0);update();
 })();

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101316"><title>Power BI Motion Studio | Design Studio</title><link rel="icon" href="../mark.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Inter:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="powerbi-motion.css?v=3"><script defer src="powerbi-motion.js?v=3"></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101316"><title>Power BI Motion Studio | Design Studio</title><link rel="icon" href="../mark.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Inter:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="powerbi-motion.css?v=4"><script defer src="powerbi-motion.js?v=4"></script></head>
 <body>
 <header class="top"><a class="brand" href="../"><img src="../mark.svg" width="32" height="32" alt=""><span dir="ltr">DESIGN <b>STUDIO</b><small>MOTION LAB / 02</small></span></a><div class="top-right"><a class="subtle" href="../">معرض التجارب</a><button id="reset" class="subtle" type="button" title="اعادة ضبط">↻ <span>جديد</span></button></div></header>
 <main class="wrap">
@@ -23,7 +23,10 @@
 <div class="field"><label for="sort">الترتيب <em>*</em></label><select id="sort" required><option value="">اختر</option><option>Value descending</option><option>Value ascending</option><option>Category ascending</option><option>Chronological / model sort</option></select></div>
 </section>
 <section class="step" id="step1" hidden>
-<div class="section-label"><h3>Preset palettes <em>*</em></h3><span>كل لون له دور محدد داخل الرسم</span></div><div id="palettes" class="palette-grid"></div>
+<div class="section-label"><h3>Preset palettes <em>*</em></h3><span>هويتان مستقلتان</span></div>
+<div class="palette-tabs" role="group" aria-label="نوع لوحة الالوان"><button type="button" data-palette-layer="chart" aria-pressed="true"><b>Chart palette</b><small id="chartPaletteName">اختر الوان الرسم</small></button><button type="button" data-palette-layer="background" aria-pressed="false"><b>Background palette</b><small id="backgroundPaletteName">اختر الخلفية</small></button></div>
+<div id="palettes" class="palette-grid"></div><div id="backgrounds" class="palette-grid" hidden></div>
+<p id="paletteHint" class="hint" role="status">الوان الرسم لا تغير الخلفية. اختر كل لوحة بشكل مستقل.</p>
 <div class="section-label"><h3>تفاصيل التصميم</h3><span>تطبّق مباشرة على المعاينة</span></div>
 <div class="two"><div class="field"><label for="radius">Corner radius <em>*</em></label><input id="radius" type="range" min="0" max="32" value="16"><small id="radiusValue" class="range-label">16 px</small></div><div class="field"><label for="font">الخط <em>*</em></label><select id="font" required><option>Segoe UI</option><option>Inter</option><option>Arial</option><option>Almarai</option><option>Cairo</option></select></div></div>
 <div class="switches"><label><input type="checkbox" id="labels" checked> Data labels</label><label><input type="checkbox" id="axes" checked> Axes / grid</label><label><input type="checkbox" id="legend" checked> Legend</label></div>
@@ -51,11 +54,29 @@
 <div class="canvas-shell" id="canvasShell"><div id="visual" class="visual" dir="ltr"><div class="visual-head"><div><small id="visualFields">FACT TABLE / METRIC</small><h3 id="visualTitle">Monthly Performance</h3></div><span id="visualLegend" class="mini-legend"><i></i><span>Actual</span></span></div><div class="plot" id="plot"></div><div class="decor" aria-hidden="true"></div></div></div>
 <div class="preview-foot"><span id="effectName">اختر حركة من المكتبة</span><span>بيانات توضيحية فقط</span></div>
 </section>
-<section class="panel result" id="result"><div class="panel-head"><div><small class="micro">03 / AI PROMPT</small><h2>البرومبت الجاهز</h2></div><span id="ready" class="pill">غير مكتمل</span></div><div id="missing" class="missing" role="status">اكمل الاختيارات الاجبارية.</div><textarea dir="ltr" id="prompt" aria-label="البرومبت النهائي" readonly placeholder="سيظهر البرومبت هنا تلقائياً عند اكتمال الحقول."></textarea><div class="result-actions"><button type="button" id="copy" class="primary" disabled>نسخ البرومبت</button><button type="button" id="download" class="secondary" disabled>TXT ↓</button><a id="chat" class="secondary disabled" href="https://chatgpt.com/" target="_blank" rel="noopener" aria-disabled="true">فتح ChatGPT ↗</a></div><p class="hint">البرومبت يطلب كود DAX كاملا، وليس ارقاما تجريبية. لا يرسل اي بيانات تلقائيا.</p></section>
+<section class="panel submit-panel" id="result"><div class="panel-head"><div><small class="micro">03 / AI PROMPT FACTORY</small><h2>جاهز للتصنيع؟</h2></div><span id="ready" class="pill">غير مكتمل</span></div><div id="missing" class="missing" role="status">اكمل الاختيارات الاجبارية.</div><button type="button" id="submitPrompt" class="primary submit-button" disabled><span class="submit-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12 9.4 9.4 12 2Z" fill="currentColor"/></svg></span><span>Submit Prompt<small>توليد البرومبت من مواصفاتك</small></span><b aria-hidden="true">↗</b></button><p class="hint">البرومبت يتولد محليا، ولا ترسل اي بيانات لاي جهة تلقائيا.</p></section>
 </aside>
 </div>
 <footer>DESIGN STUDIO / BASEL GHANEM <span>POWER BI · HTML/SVG · MOTION</span></footer>
 </main>
 <dialog id="chartDialog"><div class="dialog-head"><div><small class="micro">VISUAL LIBRARY</small><h2>اختار نوع الرسم</h2></div><button class="secondary" id="closeChart" type="button" aria-label="اغلاق">×</button></div><input id="chartSearch" placeholder="ابحث عن الرسم..." aria-label="بحث عن الرسم" dir="auto"><div id="charts" class="chart-grid"></div></dialog>
+<dialog id="factoryDialog" class="factory-dialog" aria-labelledby="factoryTitle">
+<header class="factory-top"><div class="factory-brand" dir="ltr"><i></i> DESIGN STUDIO <span> / PROMPT FACTORY</span></div><button id="factoryClose" type="button" class="secondary" aria-label="اغلاق">×</button></header>
+<section id="factoryLoading" class="factory-loading">
+<div class="factory-scene" aria-hidden="true">
+<div class="factory-grid"></div><div class="factory-orbit ring-a"></div><div class="factory-orbit ring-b"></div><div class="factory-orbit ring-c"></div>
+<div class="factory-core"><svg viewBox="0 0 102 102" fill="none"><path d="M51 8 88 29v44L51 94 14 73V29L51 8Z" fill="#1b3734" stroke="#ddf895" stroke-width="2"/><path d="M51 18 78 34v34L51 84 24 68V34L51 18Z" stroke="#72ded2" stroke-opacity=".6"/><path d="M51 34l5 12 13 5-13 5-5 13-5-13-13-5 13-5 5-12Z" fill="#ddf895"/><path d="M8 30h9M8 51h9M8 73h9M85 30h9M85 51h9M85 73h9" stroke="#ddf895" stroke-width="2" stroke-linecap="round"/></svg><span>AI</span></div>
+<div class="factory-rail"><i></i><i></i><i></i><i></i></div><div class="factory-packets"><span>MODEL</span><span>PALETTE</span><span>MOTION</span></div>
+</div><div class="factory-label" dir="ltr">LOCAL PROMPT ASSEMBLY <span id="factoryPct">0%</span></div>
+<h2 id="factoryTitle">جاري تصنيع البرومبت</h2><p id="factoryStage" role="status">التحقق من الحقول...</p>
+<div class="factory-track"><i id="factoryProgress"></i></div>
+<div class="factory-steps" dir="ltr"><span data-factory="0">01 · MODEL</span><span data-factory="1">02 · DESIGN</span><span data-factory="2">03 · MOTION</span><span data-factory="3">04 · PROMPT</span></div>
+</section>
+<section id="factoryOutput" class="factory-output" hidden>
+<div class="output-hero"><span class="success-mark" aria-hidden="true">✓</span><div><div class="eyebrow">PROMPT ASSEMBLED / READY</div><h2 id="outputTitle">البرومبت جاهز.</h2><p>مصمم على بياناتك والوانك وحركاتك، جاهز للاستخدام في ChatGPT.</p></div></div>
+<div class="output-chips" id="outputChips"></div>
+<textarea dir="ltr" id="prompt" aria-label="البرومبت النهائي" readonly></textarea>
+<div class="result-actions"><button type="button" id="copy" class="primary" disabled>نسخ البرومبت</button><button type="button" id="download" class="secondary" disabled>TXT ↓</button><a id="chat" class="secondary disabled" href="https://chatgpt.com/" target="_blank" rel="noopener" aria-disabled="true">فتح ChatGPT ↗</a></div><p class="hint">انسخ البرومبت والصقه في ChatGPT. النتيجة هنا نص تعليمات لتوليد DAX، وليست كود DAX منفذا.</p>
+</section></dialog>
 <div id="toast" class="toast" role="status"></div>
 </body></html>
