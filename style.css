@@ -62,3 +62,15 @@ footer{margin-top:clamp(7px,2.5dvh,22px);padding:clamp(5px,1.6dvh,17px) 0}
 }
 
 .chart-trace{stroke-dasharray:400;stroke-dashoffset:400;animation:charttrace 3s ease-in-out infinite alternate}@keyframes charttrace{to{stroke-dashoffset:0}}@media(prefers-reduced-motion:reduce){.chart-trace{animation:none;stroke-dashoffset:0}}
+
+/* All experiments visible together, without carousel or next/previous controls. */
+html,body{height:auto;min-height:100%;overflow:auto}
+.wrap{height:auto;min-height:100dvh;display:flex;flex-direction:column}.wrap>main{display:block;flex:1}.wrap>main>section:last-child{display:block}
+.intro{padding:clamp(24px,5vw,65px) 0 clamp(20px,3vw,42px)}
+.grid{display:grid;height:auto;grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr));gap:18px;align-items:stretch}
+.grid>.card{height:auto;display:flex;flex-direction:column;min-height:0}.grid>.card[hidden]{display:flex}
+.stage{height:auto;min-height:235px;aspect-ratio:1.95;flex:none;border-inline-end:none;border-bottom:1px solid var(--line)}
+.orbit{width:min(77%,325px)}.card-body{flex:1;padding:clamp(17px,2.8vw,30px);justify-content:flex-start}.card-body .actions{margin-top:auto;padding-top:14px}
+.card h3{font-size:clamp(1.4rem,2.6vw,2rem)}footer{display:flex;margin-top:24px}
+@media(max-width:690px){.grid{grid-template-columns:1fr}.stage{min-height:190px;aspect-ratio:1.85}.card-body{padding:18px}.orbit{width:min(70%,270px)}.intro{padding:22px 0 18px}}
+@media(min-width:691px){.intro{padding:clamp(18px,3.5dvh,35px) 0 22px}.intro h1{font-size:clamp(2.6rem,6vw,5rem);margin-block:8px 10px}.stage{height:clamp(170px,27dvh,245px);min-height:0;aspect-ratio:auto}.card-body{padding:clamp(16px,2.4dvh,24px)}.card h3{margin-block:9px 6px}.card-body .actions{padding-top:11px}footer{margin-top:16px}}

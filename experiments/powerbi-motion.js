@@ -170,17 +170,18 @@ function chartSvg(kind,mini=false) {
  }else if(kind==='waterfall'){
  const changes=[53,29,-17,22,-13,74];let sum=0;grid();changes.forEach((n,i)=>{let from=i===5?0:sum,to=i===5?n:sum+n;if(i!==5)sum=to;const xx=53+i*65;s+=rect(xx,162-Math.max(from,to)*1.35,36,Math.abs(to-from)*1.35,n<0?C[2]:i===5?C[1]:C[0],3);if(i<4)s+=ln(xx+36,162-to*1.35,xx+65,162-to*1.35);if(labels)s+=tx(xx+18,155-Math.max(from,to)*1.35,String(n),'middle',10);});
  }else if(kind==='scatter'){
- grid();for(let i=0;i<20;i++){const a=44+i*20,b=155-((i*19+Math.floor(i/3)*11)%130);s+=circ(a,b,4+i%4,C[i%3],.8);}
+ grid();for(let i=0;i<20;i++){const a=44+i*20,b=155-((i*19+Math.floor(i/3)*11)%130);s+=circ(a,b,4+i%4,C[i%3],.8);if(labels&&i%4===0)s+=tx(a,b-8,String(i+1),'middle',9);}
  }else if(kind==='treemap'){
  [[8,10,205,180,0],[218,10,140,103,1],[362,10,110,103,2],[218,117,254,73,3]].forEach(([x,y,w,h,i])=>{s+=rect(x,y,w,h,C[i],5);if(labels)s+=tx(x+12,y+21,['A','B','C','D'][i],'start',12);});
  }else if(['heat','matrix','table'].includes(kind)){
  const cols=kind==='table'?3:5,rr=kind==='heat'?5:4;
- for(let i=0;i<rr;i++)for(let j=0;j<cols;j++){let xx=15+j*(450/cols),yy=35+i*31;s+=rect(xx,yy,450/cols-4,27,kind==='heat'?C[(i+j)%4]:'#899da01d',3);if(kind!=='heat'&&labels)s+=tx(xx+8,yy+18,j===0?'Category '+(i+1):String((i+2)*(j+3)*14),'start',10);}
+ for(let i=0;i<rr;i++)for(let j=0;j<cols;j++){let xx=15+j*(450/cols),yy=35+i*31;s+=rect(xx,yy,450/cols-4,27,kind==='heat'?C[(i+j)%4]:'#899da01d',3);if(labels)s+=kind==='heat'?tx(xx+(450/cols-4)/2,yy+18,String((i+2)*(j+3)*14),'middle',9):tx(xx+8,yy+18,j===0?'Category '+(i+1):String((i+2)*(j+3)*14),'start',10);}
  for(let j=0;j<cols;j++)s+=tx(24+j*(450/cols),25,j===0?'Category':'Field '+j,'start',10,.7);
  }else if(kind==='map'||kind==='filledmap'){
  // Abstract illustrative regions; never present as actual map geography.
  [[64,116,38,44,62,25,108,30,145,70,121,129],[158,64,212,20,281,44,280,84,241,105,189,92],[293,50,359,30,436,70,417,119,368,131,323,101],[200,114,253,111,300,153,276,184,217,169]].forEach((a,i)=>{s+='<polygon points="'+a.join(' ')+'" fill="'+(kind==='filledmap'?C[i]:'#8aa4a33a')+'" stroke="currentColor" stroke-opacity=".35"/>';});
  if(kind==='map')[[104,75,13],[240,66,19],[368,85,10],[250,146,15]].forEach(([x,y,r],i)=>s+=circ(x,y,r,C[i],.8));
+ if(labels)[[104,75],[240,66],[368,85],[250,146]].forEach(([x,y],i)=>s+=tx(x,y-15,'Region '+String.fromCharCode(65+i),'middle',10));
  s+=tx(240,197,'SCHEMATIC ONLY · NATIVE MAP','middle',9,.7);
  }
  return svg(s);
@@ -199,6 +200,7 @@ function markElements(root,kind){
  let marks=[];
  if(slices)marks=[...svg.querySelectorAll('path[fill^="var"],circle[stroke^="var"],path[stroke^="var"]')];
  else marks=[...svg.querySelectorAll('rect[fill^="var"],path[fill^="var"],path[stroke^="var"],polyline[stroke^="var"],circle[fill^="var"],line[stroke^="var"],polygon[fill^="var"]')];
+ if(['table','matrix'].includes(kind))marks=[...svg.querySelectorAll('rect')];
  if(card)[...svg.querySelectorAll('text')].filter(n=>+n.getAttribute('font-size')>=26).forEach(n=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g');n.before(g);g.appendChild(n);marks.push(g);});
  marks.forEach((node,i)=>{
   node.classList.add('data-mark');node.style.setProperty('--mark-i',i);node.style.setProperty('--mark-total',Math.max(1,marks.length));
