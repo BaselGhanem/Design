@@ -3,7 +3,7 @@ const { chromium }=require('playwright'), assert=require('node:assert/strict');
 const executablePath=process.env.CHROMIUM_PATH||undefined;
 const browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
 const page=await browser.newPage({viewport:{width:1440,height:900},acceptDownloads:true});const errors=[];page.on('pageerror',e=>errors.push(e.message));const base=process.env.TEST_BASE||'http://localhost:8712';
-await page.goto(base+'/experiments/powerbi-motion-studio.html');await page.waitForSelector('#chartCount');assert.equal(await page.locator('#chartCount').textContent(),'31');assert.equal(await page.locator('#paletteCount').textContent(),'28');assert.equal(await page.locator('#motionCount').textContent(),'63');assert(await page.locator('#submitPrompt').isDisabled());assert.equal(await page.locator('#prompt').inputValue(),'');
+await page.goto(base+'/experiments/powerbi-motion-studio.html');await page.waitForSelector('#chartCount');assert.equal(await page.locator('#chartCount').textContent(),'31');assert.equal(await page.locator('#paletteCount').textContent(),'28');assert.equal(await page.locator('#motionCount').textContent(),'71');assert(await page.locator('#submitPrompt').isDisabled());assert.equal(await page.locator('#prompt').inputValue(),'');
 await page.screenshot({path:'/tmp/motion-initial.png',fullPage:true});assert(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1));await page.locator('#jumpMissing').click();assert.equal(await page.evaluate(()=>document.activeElement.id),'chartPicker');
 await page.locator('#chartPicker').click();assert.equal(await page.locator('[data-chart]').count(),31);
 await page.locator('#chartSearch').fill('100%');assert.equal(await page.locator('[data-chart]').count(),3);await page.locator('#chartSearch').fill('');await page.locator('[data-chart=column]').click();
@@ -37,7 +37,35 @@ await page.locator('#submitPrompt').click();await page.locator('#factoryOutput')
 await page.locator('#factoryClose').click();await page.screenshot({path:'/tmp/motion-donut.png',fullPage:true});
 await page.locator('[data-layer=visual]').click();assert.equal(await page.locator('#duration').inputValue(),'5');assert(await page.locator('[data-effect=arc-draw]').evaluate(e=>e.getAttribute('aria-pressed')==='true'));
 await page.emulateMedia({reducedMotion:'reduce'});assert.equal(await page.locator('#plot .arc-mark').first().evaluate(e=>getComputedStyle(e).animationName),'none');assert.equal(await page.locator('#plot .data-label').first().evaluate(e=>getComputedStyle(e).animationName),'none');assert.equal(await page.locator('#plot .arc-mark').first().evaluate(e=>e.getAttribute('stroke-dasharray')).then(Boolean),true);await page.emulateMedia({reducedMotion:'no-preference'});
-await page.locator('#submitPrompt').click();await page.locator('#factoryClose').click();await page.waitForTimeout(2000);assert(!(await page.locator('#factoryDialog').isVisible()));assert.equal(await page.locator('#prompt').inputValue(),'');await page.locator('#reset').click();assert(await page.locator('#submitPrompt').isDisabled());assert.equal(await page.locator('#prompt').inputValue(),'');
+await page.locator('#submitPrompt').click();await page.locator('#factoryClose').click();await page.waitForTimeout(2000);assert(!(await page.locator('#factoryDialog').isVisible()));assert.equal(await page.locator('#prompt').inputValue(),'');// Numeric value layer is independent and offered only for Card, KPI and Multi-row card.
+await page.locator('[data-step="0"]').click();await page.locator('#chartPicker').click();await page.locator('[data-chart=card]').click();
+await page.locator('#format').selectOption('Whole numbers · #,##0');
+await page.locator('[data-step="2"]').click();assert(await page.locator('[data-layer=numbers]').isVisible());
+await page.locator('[data-layer=visual]').click();await page.locator('[data-effect=card-enter]').click();
+await page.locator('[data-layer=numbers]').click();assert.equal(await page.locator('[data-effect]').count(),8);
+await page.locator('#duration').fill('2');await page.locator('[data-effect=count-up]').click();await page.waitForTimeout(240);
+const first=await page.locator('#plot .numeric-value').textContent();assert.notEqual(first,'842,500');assert(Number(first.replaceAll(',',''))>0);
+await page.locator('#pause').click();const paused=await page.locator('#plot .numeric-value').textContent();await page.waitForTimeout(260);assert.equal(await page.locator('#plot .numeric-value').textContent(),paused);
+await page.locator('#replay').click();await page.waitForFunction(()=>document.querySelector('#plot .numeric-value')?.textContent==='842,500',null,{timeout:4500});
+await page.locator('#duration').fill('1');
+for(const mode of ['odometer','rolling','digit-flip','digital-reveal']){
+ await page.locator('[data-effect="'+mode+'"]').click();assert(await page.locator('#plot .numeric-overlay .numeric-glyph').count()>0,mode+' actual glyphs');
+ await page.waitForFunction(()=>!document.querySelector('#plot .numeric-overlay'),null,{timeout:4000});assert.equal(await page.locator('#plot .numeric-value').textContent(),'842,500');
+}
+for(const mode of ['number-pulse','number-focus']){
+ await page.locator('[data-effect="'+mode+'"]').click();await page.waitForTimeout(200);
+ assert((await page.locator('#plot .numeric-value').evaluate(n=>n.style.filter)).length>0,mode);
+ await page.waitForFunction(()=>!document.querySelector('#plot .numeric-value').style.filter,null,{timeout:4000});
+}
+await page.locator('[data-effect=odometer]').click();assert.equal(await page.locator('#plot .numeric-mark').first().evaluate(n=>getComputedStyle(n).animationName),'none');
+assert((await page.locator('#effectName').textContent()).includes('Numeric value: Odometer'));
+await page.locator('#submitPrompt').click();await page.locator('#factoryOutput').waitFor({state:'visible'});
+prompt=await page.locator('#prompt').inputValue();assert(prompt.includes('Numeric value: Odometer'));assert(prompt.includes('NUMERIC VALUE LAYER: Odometer'));assert(prompt.includes('No JavaScript'));await page.locator('#factoryClose').click();
+await page.locator('[data-step="0"]').click();await page.locator('#chartPicker').click();await page.locator('[data-chart=multi]').click();await page.locator('#format').selectOption('USD · #,##0.00');
+await page.locator('[data-step="2"]').click();assert(await page.locator('[data-layer=numbers]').isVisible());await page.locator('[data-layer=numbers]').click();await page.locator('[data-effect=count-up]').click();await page.waitForFunction(()=>document.querySelectorAll('#plot .numeric-value')[1]?.textContent==='$126,800.00',null,{timeout:4000});assert.deepEqual(await page.locator('#plot .numeric-value').allTextContents(),['$842,500.00','$126,800.00']);
+await page.emulateMedia({reducedMotion:'reduce'});await page.locator('#replay').click();assert.deepEqual(await page.locator('#plot .numeric-value').allTextContents(),['$842,500.00','$126,800.00']);await page.emulateMedia({reducedMotion:'no-preference'});
+await page.locator('[data-step="0"]').click();await page.locator('#chartPicker').click();await page.locator('[data-chart=column]').click();await page.locator('[data-step="2"]').click();assert(!(await page.locator('[data-layer=numbers]').isVisible()));assert(!(await page.locator('#effectName').textContent()).includes('Numeric value'));
+await page.locator('#reset').click();assert(await page.locator('#submitPrompt').isDisabled());assert.equal(await page.locator('#prompt').inputValue(),'');
 await page.setViewportSize({width:390,height:844});await page.screenshot({path:'/tmp/motion-mobile.png',fullPage:true});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-await page.goto(base+'/index.html');await page.waitForSelector('#gallery-cards .card');assert.equal(await page.locator('#gallery-cards .card:visible').count(),2);assert.equal(await page.locator('#gallery-pages').count(),0);assert(await page.getByRole('heading',{name:'استوديو اللودر'}).isVisible());assert(await page.getByRole('heading',{name:'Power BI Motion Studio'}).isVisible());await page.setViewportSize({width:1334,height:693});await page.screenshot({path:'/tmp/design-all-cards.png',fullPage:true});assert.deepEqual(errors,[]);await browser.close();console.log('PASS: 31 chart previews, independent mark, label, background motion, 63 choices, required fields, field aggregation, copy gating, download, responsive layout and gallery');
+await page.goto(base+'/index.html');await page.waitForSelector('#gallery-cards .card');assert.equal(await page.locator('#gallery-cards .card:visible').count(),3);assert.equal(await page.locator('#gallery-pages').count(),0);assert(await page.getByRole('heading',{name:'استوديو اللودر'}).isVisible());assert(await page.getByRole('heading',{name:'Power BI Motion Studio'}).isVisible());await page.setViewportSize({width:1334,height:693});await page.screenshot({path:'/tmp/design-all-cards.png',fullPage:true});assert.deepEqual(errors,[]);await browser.close();console.log('PASS: 31 chart previews, independent mark, label, background motion, 71 choices, independent numeric animations, required fields, field aggregation, copy gating, download, responsive layout and gallery');
 })().catch(e=>{console.error(e);process.exit(1)});

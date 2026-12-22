@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101316"><title>Power BI Motion Studio | Design Studio</title><link rel="icon" href="../mark.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Inter:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="powerbi-motion.css?v=5"><script defer src="powerbi-motion.js?v=5"></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101316"><title>Power BI Motion Studio | Design Studio</title><link rel="icon" href="../mark.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Inter:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="powerbi-motion.css?v=6"><script defer src="powerbi-motion.js?v=6"></script></head>
 <body>
 <header class="top"><a class="brand" href="../"><img src="../mark.svg" width="32" height="32" alt=""><span dir="ltr">DESIGN <b>STUDIO</b><small>BASEL GHANEM</small></span></a><div class="top-right"><a class="subtle" href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>معرض التجارب</a><button id="reset" class="subtle" type="button" title="اعادة ضبط"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg><span>مشروع جديد</span></button></div></header>
 <main class="wrap">
@@ -33,11 +33,12 @@
 <div class="switches"><label><input type="checkbox" id="labels" checked> Data labels</label><label><input type="checkbox" id="axes" checked> Axes / grid</label><label><input type="checkbox" id="legend" checked> Legend</label></div></div>
 </section>
 <section class="step" id="step2" hidden>
-<div class="section-label"><h3>Motion layers <em>*</em></h3><span>ثلاث طبقات مستقلة</span></div>
+<div class="section-label"><h3>Motion layers <em>*</em></h3><span id="motionLayerCount">ثلاث طبقات مستقلة</span></div>
 <div id="motionLayers" class="layer-tabs" role="group" aria-label="طبقات الحركة">
 <button type="button" data-layer="visual" aria-pressed="true"><b>ارسمها</b><span>Visual elements</span><small data-layer-name="visual">اختر حركة</small></button>
 <button type="button" data-layer="labels" aria-pressed="false"><b>اظهرها</b><span>Data labels</span><small data-layer-name="labels">Static</small></button>
 <button type="button" data-layer="background" aria-pressed="false"><b>خلفيتها</b><span>Background</span><small data-layer-name="background">Static</small></button>
+<button type="button" data-layer="numbers" aria-pressed="false" hidden><b>حرك الرقم</b><span>Numeric value</span><small data-layer-name="numbers">Static number</small></button>
 </div>
 <div id="layerNote" class="layer-note" aria-live="polite">حركات مخصصة لعناصر الرسم المختار.</div>
 
